@@ -1,3 +1,4 @@
+import { SpecialBehavior, StatusEffect } from "../status";
 
 export enum Element {
     Grass = "Grass",
@@ -21,12 +22,16 @@ export interface ElementModifiers {
     startupMultiplier?: number;
     rechargeMultiplier?: number;
     hitboxMultiplier?: number;
+    knockbackMultiplier?: number | number[];
 }
 
 export interface SubElement {
-    name: string;
+    id: string;            // unique id (snake_case)
+    name: string;          // human name
     element: Element;
     modifiers?: ElementModifiers;
+    status?: StatusEffect[];
+    special?: SpecialBehavior;
+    notes?: string;        // brief designer notes
 }
-
 

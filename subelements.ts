@@ -1,5 +1,9 @@
 // Your file is now updated with:
 
+import { Attack } from "./models/attack";
+import { Element, SubElement } from "./models/elements";
+import { SpecialBehavior, StatusEffect } from "./status";
+
 // knockback added to the Attack interface
 
 // A Synergy Resolver system that returns combined effects for elemental pairs
@@ -19,73 +23,6 @@
 
 // Tell me what you'd like next!
 
-export interface Attack {
-    knockback: number | number[]; // added field
-
-    name: string;
-    speed: number;        // arbitrary units, higher = faster
-    damage: number;       // base damage
-    cost: number;         // resource cost
-    recharge: number;     // seconds until reuse
-    startup: number;      // seconds before the hit registers
-    range: number;        // meters or in-game units
-    hitbox: number[];     // e.g. [width, height] or radius
-}
-
-export enum Element {
-    Grass = "Grass",
-    Fire = "Fire",
-    Water = "Water",
-    Ice = "Ice",
-    Lightning = "Lightning",
-    Air = "Air",
-    Earth = "Earth",
-    Metal = "Metal",
-    Chemical = "Chemical",
-    Ray = "Ray",
-    Space = "Space",
-}
-
-export type StatusEffect =
-    | "Burn"
-    | "Poison"
-    | "Slow"
-    | "Freeze"
-    | "Stun"
-    | "Snare"
-    | "Blind"
-    | "Bleed"
-    | "ArmorShred"
-    | "Lifesteal"
-    | "Confuse"
-    | "Irradiate"
-    | "Slip"
-    | "Silence"
-    | "TrueDamage"
-    | "EnergyDrain"
-    | "Knockback";
-
-export type SpecialKind =
-    | "Chain"
-    | "AoE"
-    | "Pierce"
-    | "Pull"
-    | "Push"
-    | "Trap"
-    | "HealOnHit"
-    | "ExplodeOnDeath"
-    | "Teleport"
-    | "TimeWarp"
-    | "StealResource"
-    | "SpawnMinion"
-    | "Split"
-    | "ArmorIgnore";
-
-export interface SpecialBehavior {
-    kind: SpecialKind;
-    // params are intentionally loose for flexibility (game code should validate types)
-    params?: Record<string, number | string | boolean>;
-}
 
 export interface ElementModifiers {
     damageMultiplier?: number;
@@ -95,16 +32,6 @@ export interface ElementModifiers {
     startupMultiplier?: number;    // applied to attack.startup
     rechargeMultiplier?: number;
     hitboxMultiplier?: number;     // multiplies each hitbox dimension
-}
-
-export interface SubElement {
-    id: string;            // unique id (snake_case)
-    name: string;          // human name
-    element: Element;
-    modifiers?: ElementModifiers;
-    status?: StatusEffect[];
-    special?: SpecialBehavior;
-    notes?: string;        // brief designer notes
 }
 
 // Utility that applies a sub-element to an attack and returns a new attack instance
@@ -693,17 +620,23 @@ export function resolveSynergy(a: SubElement, b: SubElement): SynergyResult | nu
 export function visualizeAttackWithElement(base: Attack, sub: SubElement): string {
     const mods = sub.modifiers || {};
 
+    const appliedKnockback = (() => {
+        const mult = mods.knockbackMultiplier ?? 1;
+        if (Array.isArray(mult)) {
+            return mult.map(m => (base.knockback ?? 0) * m);
+        }
+        return (base.knockback ?? 0) * mult;
+    })();
+
     const applied = {
-        damage: base.damage * (mods.damage ?? 1),
-        cost: base.cost * (mods.cost ?? 1),
-        range: base.range * (mods.range ?? 1),
-        speed: base.speed * (mods.speed ?? 1),
-        startup: base.startup * (mods.startup ?? 1),
-        recharge: base.recharge * (mods.recharge ?? 1),
-        hitbox: base.hitbox.map(h => h * (mods.hitbox ?? 1)),
-        knockback: Array.isArray(base.knockback)
-            ? base.knockback.map(k => k * (mods.knockback ?? 1))
-            : base.knockback * (mods.knockback ?? 1),
+        damage: base.damage * (mods.damageMultiplier ?? 1),
+        cost: base.cost * (mods.costMultiplier ?? 1),
+        range: base.range * (mods.rangeMultiplier ?? 1),
+        speed: base.speed * (mods.speedMultiplier ?? 1),
+        startup: base.startup * (mods.startupMultiplier ?? 1),
+        recharge: base.recharge * (mods.rechargeMultiplier ?? 1),
+        hitbox: base.hitbox.map(h => h * (mods.hitboxMultiplier ?? 1)),
+        knockback: appliedKnockback,
     };
 
     return `Attack Visualization (with ${sub.name})
@@ -720,5 +653,5 @@ export function visualizeAttackWithElement(base: Attack, sub: SubElement): strin
 ` +
         `Cost: ${applied.cost.toFixed(2)}
 ` +
-        `Knockback: ${Array.isArray(applied.knockback) ? applied.knockback.join(', ') : applied.knockback.toFixed(2)}`;
+        `Knockback: ${Array.isArray(applied.knockback) ? applied.knockback.map(n => n.toFixed(2)).join(', ') : (applied.knockback as number).toFixed(2)}`;
 }
