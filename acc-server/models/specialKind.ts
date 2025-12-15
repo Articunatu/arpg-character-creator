@@ -1,0 +1,15 @@
+export type SpecialKind =
+    | "Chain"
+    | "AoE"
+    | "Pierce"
+    | "Pull"
+    | "Push"
+    | "Trap"
+    | "HealOnHit"
+    | "ExplodeOnDeath"
+    | "Teleport"
+    | "TimeWarp"
+    | "StealResource"
+    | "SpawnMinion"
+    | "Split"
+    | "ArmorIgnore";

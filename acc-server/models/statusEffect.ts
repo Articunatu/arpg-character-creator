@@ -1,0 +1,18 @@
+export type StatusEffect =
+    | "Burn"
+    | "Poison"
+    | "Slow"
+    | "Freeze"
+    | "Stun"
+    | "Snare"
+    | "Blind"
+    | "Bleed"
+    | "ArmorShred"
+    | "Lifesteal"
+    | "Confuse"
+    | "Irradiate"
+    | "Slip"
+    | "Silence"
+    | "TrueDamage"
+    | "EnergyDrain"
+    | "Knockback";
