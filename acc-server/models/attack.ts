@@ -1,8 +1,3 @@
-import type { Element } from "./element";
-import type { StatusEffect } from "./statusEffect";
-import type { SpecialKind } from "./specialKind";
-import type { SpecialBehavior } from "./specialBehavior";
-import type { ElementModifiers } from "./elementModifiers";
 
 export interface Attack {
     name: string;
@@ -14,4 +9,16 @@ export interface Attack {
     range: number;
     hitbox: number[];
     knockback: number;
+    lasting: number;
+    weapon?: Weapon;
+    isMovement: boolean;
+    isContact: boolean;
+    hasTarget: boolean;
+}
+
+export interface Weapon {
+    name: string;
+    speed: number;
+    damage: number
+    range: number;
 }

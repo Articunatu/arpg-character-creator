@@ -1,4 +1,5 @@
 import { Attack } from "../models/attack";
+import { Element } from "../models/elements";
 
 function generateAttacks() : string[] {
     const elements: Element[] = [];
@@ -7,7 +8,7 @@ function generateAttacks() : string[] {
 
     for (const element of elements) {
         for (const shape of shapes) {
-            allAttacks.push(`${element} ${shape}`);
+            allAttacks.push(`${element.toString()} ${shape.name}`);
         }
     }
     return allAttacks;
