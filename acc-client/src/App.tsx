@@ -1,35 +1,35 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from 'react';
+import { Element } from './Element';
+import './App.css';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const elementOptions = Object.values(Element);
+  const [selectedElements, setSelectedElements] = useState<string[]>([]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const selected = Array.from(e.target.selectedOptions, option => option.value);
+    if (selected.length <= 3) {
+      setSelectedElements(selected);
+    }
+  };
+
+  const handleNext = () => {
+    alert(`Selected elements: ${selectedElements.join(', ')}`);
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem', marginTop: '2rem' }}>
+      <h2>Select up to 3 Elements</h2>
+      <select multiple size={elementOptions.length} value={selectedElements} onChange={handleChange} style={{ fontSize: '1rem', padding: '0.5rem', width: '200px' }}>
+        {elementOptions.map((el) => (
+          <option key={el} value={el} disabled={selectedElements.length >= 3 && !selectedElements.includes(el)}>
+            {el}
+          </option>
+        ))}
+      </select>
+      <button onClick={handleNext} style={{ fontSize: '1rem', padding: '0.5rem 1rem' }}>Next</button>
+    </div>
+  );
 }
 
 export default App
