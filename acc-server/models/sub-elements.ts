@@ -1,5 +1,5 @@
 import { Element, SubElement } from "./elements";
-import {  StatusEffect } from "./status";
+import {  StatusEffect } from "./status-effect";
 
 // knockback added to the Attack interface
 // A Synergy Resolver system that returns combined effects for elemental pairs
@@ -62,7 +62,7 @@ export const SUB_ELEMENTS: SubElement[] = [
         id: "garn",
         name: "Garn",
         element: Element.Grass,
-        modifiers: { damageMultiplier: 1.25, speedMultiplier: 0.9, hitboxMultiplier: 1.1 },
+        modifiers: { damageMultiplier: 0.9, speedMultiplier: 0.9, hitboxMultiplier: 1.1 },
         special: { kind: "ExplodeOnDeath", params: { radius: 1.5, damagePercent: 0.5 } },
         notes: "Seed/shrapnel explosive behavior on death or impact.",
     },
@@ -99,7 +99,7 @@ export const SUB_ELEMENTS: SubElement[] = [
         id: "water",
         name: "Water",
         element: Element.Water,
-        modifiers: { damageMultiplier: 1.0, rangeMultiplier: 1.05 },
+        modifiers: { damageMultiplier: 0.8, rangeMultiplier: 1.05 },
         special: { kind: "Push", params: { force: 1 } },
         notes: "Balanced; can push targets or create flow effects.",
     },
@@ -107,7 +107,7 @@ export const SUB_ELEMENTS: SubElement[] = [
         id: "steam",
         name: "Steam",
         element: Element.Water,
-        modifiers: { damageMultiplier: 0.85, startupMultiplier: 1.1 },
+        modifiers: { damageMultiplier: 1, startupMultiplier: 1.1 },
         status: ["Blind"],
         special: { kind: "AoE", params: { radius: 2.5, duration: 2 } },
         notes: "Fog cloud that obscures vision and applies blind.",
@@ -116,7 +116,7 @@ export const SUB_ELEMENTS: SubElement[] = [
         id: "blood",
         name: "Blood",
         element: Element.Water,
-        modifiers: { damageMultiplier: 1.05 },
+        modifiers: { damageMultiplier: 0.8 },
         status: ["Lifesteal"],
         special: { kind: "HealOnHit", params: { percentHeal: 0.08 } },
         notes: "Life-steal style mechanic; fits dark/hemomancy themes.",
@@ -500,7 +500,7 @@ export const SUB_ELEMENTS: SubElement[] = [
         id: "teleport",
         name: "Teleport",
         element: Element.Space,
-        modifiers: { damageMultiplier: 0.9 },
+        modifiers: { damageMultiplier: 0.9, speedMultiplier: 1.2 },
         special: { kind: "Teleport", params: { range: 8 } },
         notes: "Movement/position utility rather than raw damage.",
     },

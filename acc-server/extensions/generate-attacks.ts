@@ -1,15 +1,15 @@
 import { Attack } from "../models/attack";
-import { Element } from "../models/elements";
+import { SubElement } from "../models/elements";
 
-function generateAttacks() : string[] {
-    const elements: Element[] = [];
-    const shapes: Attack[] = [];
-    const allAttacks: string[] = [];
-
+export function generateAttacks() : Attack[] {
+    const elements: SubElement[] = [];
+    const attacks: Attack[] = [];
+    var allAttacks: Attack[] =  [];
+    
     for (const element of elements) {
-        for (const shape of shapes) {
-            allAttacks.push(`${element.toString()} ${shape.name}`);
+        for (let shape of attacks) {
+            shape.element = element;
         }
     }
-    return allAttacks;
+    return attacks;
 }

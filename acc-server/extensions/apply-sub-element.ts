@@ -1,7 +1,6 @@
 import { Attack } from "../models/attack";
 import { SubElement } from "../models/elements";
 
-// Utility that applies a sub-element to an attack and returns a new attack instance
 export function applySubElement(attack: Attack, sub: SubElement): Attack {
     const m = sub.modifiers ?? {};
 

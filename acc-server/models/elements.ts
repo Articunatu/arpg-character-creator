@@ -1,4 +1,6 @@
-import { SpecialBehavior, StatusEffect } from "./status";
+import { StatusEffect } from "./status-effect";
+import { SpecialBehavior } from "./special-behavior";
+import { ElementModifiers } from "./element-modifiers";
 
 export enum Element {
     Grass = "Grass",
@@ -12,17 +14,6 @@ export enum Element {
     Chemical = "Chemical",
     Ray = "Ray",
     Space = "Space"
-}
-
-export interface ElementModifiers {
-    damageMultiplier?: number;
-    speedMultiplier?: number;
-    costMultiplier?: number;
-    rangeMultiplier?: number;
-    startupMultiplier?: number;
-    rechargeMultiplier?: number;
-    hitboxMultiplier?: number;
-    knockbackMultiplier?: number | number[];
 }
 
 export interface SubElement {

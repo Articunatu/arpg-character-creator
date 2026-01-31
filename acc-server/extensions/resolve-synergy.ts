@@ -1,4 +1,5 @@
 // import { SubElement } from "../models/elements";
+// import { SynergyResult } from "../models/syngergy-result";
 
 // export function resolveSynergy(a: SubElement, b: SubElement): SynergyResult | null {
 //     const key = `${a.element}-${b.element}`;
@@ -47,11 +48,4 @@
 //         default:
 //             return null;
 //     }
-// }
-
-// export interface SynergyResult {
-//     name: string;
-//     damageMultiplier?: number;
-//     status?: StatusEffect[];
-//     special?: SpecialBehavior;
 // }
