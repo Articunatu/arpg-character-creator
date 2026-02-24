@@ -1,9 +1,9 @@
+/// <reference types="jest" />
+
 import { generateAttacks } from "./generate-attacks";
-import { Attack } from "../models/attack";
 
 describe("generateAttacks", () => {
   it("should assign elements to attacks and return all combinations", () => {
-    // Arrange 3 sub-elements
     const elements = [
       {
         id: "wood",
@@ -30,7 +30,6 @@ describe("generateAttacks", () => {
       }
     ];
 
-    // Arrange 2 attacks lacking elements
     const attacks = [
       {
         name: "Slash",
