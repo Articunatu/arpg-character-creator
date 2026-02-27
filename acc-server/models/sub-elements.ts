@@ -447,12 +447,12 @@ export const SUB_ELEMENTS: SubElement[] = [
         },
         notes: "Physical self-modification. Grows, splits, manifests limbs, and dominates space through presence.",
     },
-    {
-        id: "soulcast",
-        name: "Soulcast",
-        element: Element.Ray,
-        notes: "Can give one or various elemental effects to the attack in question",
-    },
+    // {
+    //     id: "soulcast",
+    //     name: "Soulcast",
+    //     element: Element.Ray,
+    //     notes: "Can give one or various elemental effects to the attack in question",
+    // },
 
     // --- SPACE ---
     {

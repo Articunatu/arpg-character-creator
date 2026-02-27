@@ -1,5 +1,6 @@
-import { SubElement } from "./elements.ts";
-import { Weapon } from "./weapon.ts";
+import { Affinity } from "./affinity";
+import { SubElement } from "./elements";
+import { Weapon } from "./weapon";
 
 export interface Attack {
     name: string;
@@ -19,7 +20,7 @@ export interface Attack {
     isContact: boolean;
     hasTarget: boolean;
     statUsage?: StatUsage[];
-    affinity?: string;
+    affinity?: Affinity;
     element?: SubElement;
 }
 
