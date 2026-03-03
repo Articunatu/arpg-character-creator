@@ -1,5 +1,5 @@
 import './App.css';
-import { CharacterCreator } from './components/CharacterCreator';
+import { CharacterCreator } from './components/character-creator';
 
 function App() {
   return (

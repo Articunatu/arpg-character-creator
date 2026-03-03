@@ -1,7 +1,9 @@
-import { Attack } from "./attack";
+import type { Affinity } from "./affinity";
+import type { Attack } from "./attack";
 import { Element } from "./elements";
-import { Equipment } from "./equipment";
-import { Speciality } from "./speciality";
+import type { Equipment } from "./equipment";
+import type { Speciality } from "./speciality";
+import type { FightStyle } from "./fight-style";
 // import { Skin } from "./skin";
 
 export interface Character {
@@ -14,6 +16,8 @@ export interface Character {
     composition: number;
     agility: number;
     elements: Element[];
+    affinities: Affinity[];
+    fightStyles: FightStyle[];
     learnableAttacks: Attack[];
     possibleSpecialities: Speciality[];
     associatedEquipment: Equipment;

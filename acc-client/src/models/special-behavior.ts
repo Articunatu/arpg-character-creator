@@ -1,4 +1,4 @@
-import { SpecialKind } from "./special-kind.ts";
+import type { SpecialKind } from "./special-kind.ts";
 
 export interface SpecialBehavior {
     kind: SpecialKind;
