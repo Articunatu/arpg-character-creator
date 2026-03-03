@@ -32,31 +32,25 @@ function OptionRow({
     onSelect: (id: string) => void;
 }) {
     return (
-        <div style={{ width: '100%', maxWidth: 640 }}>
-        <div style={{ fontWeight: 600, marginBottom: 8 }}>{title}</div>
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
-            {options.map((opt) => {
-            const isSelected = opt.id === selectedId;
-            return (
-                <button
-                key={opt.id}
-                type="button"
-                onClick={() => onSelect(opt.id)}
-                style={{
-                    border: isSelected ? '2px solid #000' : '1px solid #aaa',
-                    background: '#fff',
-                    padding: 8,
-                    borderRadius: 8,
-                    cursor: 'pointer',
-                }}
-                aria-pressed={isSelected}
-                title={opt.label}
-                >
-                <img src={opt.src} alt={opt.label} width={64} height={64} />
-                </button>
-            );
-            })}
-        </div>
+        <div className="w-full max-w-xl">
+            <div className="font-semibold mb-2">{title}</div>
+            <div className="flex gap-3 flex-wrap justify-center">
+                {options.map((opt) => {
+                    const isSelected = opt.id === selectedId;
+                    return (
+                        <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => onSelect(opt.id)}
+                            className={`btn btn-ghost border ${isSelected ? 'border-primary' : 'border-base-300'} bg-base-100 p-2 rounded-lg transition duration-150 ease-in-out shadow-sm ${isSelected ? 'ring-2 ring-primary' : ''}`}
+                            aria-pressed={isSelected}
+                            title={opt.label}
+                        >
+                            <img src={opt.src} alt={opt.label} width={64} height={64} />
+                        </button>
+                    );
+                })}
+            </div>
         </div>
     );
 }

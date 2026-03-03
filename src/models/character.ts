@@ -21,5 +21,6 @@ export interface Character {
     learnableAttacks: Attack[];
     possibleSpecialities: Speciality[];
     associatedEquipment: Equipment;
+    specialization: string;
     //skins: Skin[];
 }

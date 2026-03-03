@@ -1,4 +1,4 @@
-import { Attack } from "./attack";
+import type { Attack } from "./attack";
 
 export const SHAPES: Attack[] = [
 	// Main shapes

@@ -33,6 +33,7 @@ const hairOptions: Option[] = [
 ];
 
 export function CharacterCreator() {
+  const [selectedSingle, setSelectedSingle] = useState<string>("");
   const [faceId, setFaceId] = useState(faceOptions[0].id);
   const [eyesId, setEyesId] = useState(eyeOptions[0].id);
   const [hairId, setHairId] = useState(hairOptions[0].id);
@@ -56,52 +57,84 @@ export function CharacterCreator() {
     learnableAttacks: [],
     possibleSpecialities: [],
     associatedEquipment: undefined as any,
+    specialization: selectedSingle,
   };
 
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
-      <h2 style={{ margin: 0 }}>Character Creator</h2>
-{/* 
-      <CharacterAppearance
-        faceId={faceId}
-        eyesId={eyesId}
-        hairId={hairId}
-        onFaceChange={setFaceId}
-        onEyesChange={setEyesId}
-        onHairChange={setHairId}
-        faceOptions={faceOptions}
-        eyeOptions={eyeOptions}
-        hairOptions={hairOptions}
-      /> */}
+    <div className="card w-full max-w-3xl mx-auto bg-base-200 shadow-lg">
+      <div className="card-body flex flex-col items-center gap-6">
+        <h2 className="card-title text-2xl font-bold mb-2">Character Creator</h2>
+        {/* Uncomment if you want appearance selection */}
+        {/* <CharacterAppearance
+          faceId={faceId}
+          eyesId={eyesId}
+          hairId={hairId}
+          onFaceChange={setFaceId}
+          onEyesChange={setEyesId}
+          onHairChange={setHairId}
+          faceOptions={faceOptions}
+          eyeOptions={eyeOptions}
+          hairOptions={hairOptions}
+        /> */}
 
-      <ElementSelection
-        selectedElements={selectedElements}
-        onChange={setSelectedElements}
-      />
+        <section className="w-full">
+          <ElementSelection
+            selectedElements={selectedElements}
+            onChange={setSelectedElements}
+          />
+        </section>
 
-      <AffinitySelection
-        selectedAffinities={selectedAffinities}
-        onChange={setSelectedAffinities}
-      />
+        <section className="w-full">
+          <AffinitySelection
+            selectedAffinities={selectedAffinities}
+            onChange={setSelectedAffinities}
+          />
+        </section>
 
-      <FightStyleSelection
-        selectedFightStyles={selectedFightStyles}
-        onChange={setSelectedFightStyles}
-      />
+        <section className="w-full">
+          <FightStyleSelection
+            selectedFightStyles={selectedFightStyles}
+            onChange={setSelectedFightStyles}
+          />
+        </section>
 
-      <button
-        type="button"
-        onClick={() => {
-          alert(`Selected: ${faceId}, ${eyesId}, ${hairId}\nElements: ${selectedElements.join(", ")}\nAffinities: ${selectedAffinities.join(", ")}\nFight Styles: ${selectedFightStyles.join(", ")}`);
-        }}
-        style={{ fontSize: '1rem', padding: '0.5rem 1rem' }}
-      >
-        Confirm
-      </button>
-      <div style={{ marginTop: "1rem", fontSize: "0.9rem", color: "#555" }}>
-        <strong>Character object:</strong>
-        <pre style={{ background: "#f8f8f8", padding: "0.5rem", borderRadius: "6px" }}>{JSON.stringify(character, null, 2)}</pre>
+        <section className="w-full">
+          {[
+            ...character.elements.map(e => ({ type: 'Element', value: e })),
+            ...character.affinities.map(a => ({ type: 'Affinity', value: a })),
+            ...character.fightStyles.map(f => ({ type: 'FightStyle', value: f })),
+          ].map(option => (
+            <label key={option.type + '-' + option.value} className="flex items-center gap-1 cursor-pointer px-2 py-1 rounded border border-base-300 bg-base-100 hover:bg-base-200 transition">
+              <input
+                type="radio"
+                name="singleSelection"
+                value={option.value}
+                checked={selectedSingle === option.value}
+                onChange={() => setSelectedSingle(option.value)}
+                className="radio radio-primary mr-1"
+              />
+              <span className="text-sm">{option.value}</span>
+              <span className="badge badge-outline badge-xs ml-1">{option.type}</span>
+            </label>
+          ))}
+        </section>
+
+        <div className="w-full flex justify-center">
+          <button
+            type="button"
+            onClick={() => {
+              alert(`Selected: ${faceId}, ${eyesId}, ${hairId}\nElements: ${selectedElements.join(", ")}\nAffinities: ${selectedAffinities.join(", ")}\nFight Styles: ${selectedFightStyles.join(", ")}`);
+            }}
+            className="btn btn-primary btn-wide"
+          >
+            Confirm
+          </button>
+        </div>
+        <div className="mt-4 text-sm text-base-content w-full">
+          <strong>Character object:</strong>
+          <pre className="mockup-code bg-base-100 p-2 rounded-md overflow-x-auto border border-base-300 mt-2">{JSON.stringify(character, null, 2)}</pre>
+        </div>
       </div>
     </div>
   );
