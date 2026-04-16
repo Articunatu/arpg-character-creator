@@ -1,7 +1,9 @@
 import { ElementSelection } from "./element-selection";
 import type { Element } from "../models/elements";
 import type { Character } from "../models/character";
-import {  useState } from 'react';
+import { useState } from 'react';
+import { ClassSelection } from './class-selection';
+import type { ClassInput } from '../models/class-input';
 import { AffinitySelection } from './affinity-selection';
 import { CharacterAppearance } from './appearance-selection';
 import type { Affinity } from '../models/affinity';
@@ -33,6 +35,7 @@ const hairOptions: Option[] = [
 ];
 
 export function CharacterCreator() {
+
   const [selectedSingle, setSelectedSingle] = useState<string>("");
   const [faceId, setFaceId] = useState(faceOptions[0].id);
   const [eyesId, setEyesId] = useState(eyeOptions[0].id);
@@ -40,17 +43,26 @@ export function CharacterCreator() {
   const [selectedElements, setSelectedElements] = useState<Element[]>([]);
   const [selectedAffinities, setSelectedAffinities] = useState<Affinity[]>([]);
   const [selectedFightStyles, setSelectedFightStyles] = useState<FightStyle[]>([]);
+  const [classStats, setClassStats] = useState<ClassInput>({
+    name: "",
+    health: 3,
+    strength: 3,
+    toughness: 3,
+    magic: 3,
+    composition: 3,
+    agility: 3,
+  });
 
   // Example character object, could be expanded
   const character: Character = {
     id: "char-1",
-    name: "New Character",
-    health: 100,
-    strength: 10,
-    toughness: 10,
-    magic: 10,
-    composition: 10,
-    agility: 10,
+    name: classStats.name || "New Character",
+    health: classStats.health,
+    strength: classStats.strength,
+    toughness: classStats.toughness,
+    magic: classStats.magic,
+    composition: classStats.composition,
+    agility: classStats.agility,
     elements: selectedElements,
     affinities: selectedAffinities,
     fightStyles: selectedFightStyles,
@@ -97,6 +109,10 @@ export function CharacterCreator() {
             selectedFightStyles={selectedFightStyles}
             onChange={setSelectedFightStyles}
           />
+        </section>
+
+        <section className="w-full">
+          <ClassSelection value={classStats} onChange={setClassStats} />
         </section>
 
         <section className="w-full">
