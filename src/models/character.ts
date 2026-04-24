@@ -1,6 +1,6 @@
 import type { Affinity } from "./affinity";
 import type { Attack } from "./attack";
-import { Element } from "./elements";
+import { type Element, type SubElement } from "./elements";
 import type { Equipment } from "./equipment";
 import type { Speciality } from "./speciality";
 import type { FightStyle } from "./fight-style";
@@ -24,5 +24,6 @@ export interface Character {
     associatedEquipment: Equipment | undefined;
     specialization: string;
     summons: Summon[];
+    subElements: SubElement[];
     //skins: Skin[];
 }

@@ -2,16 +2,14 @@ import React from "react";
 import type { Transformation } from "../models/transformation";
 import type { Character } from "../models/character";
 import { Summon } from "../models/summon";
-import { ELEMENTS } from "../models/elements";
-import { FIGHT_STYLES } from "../models/fight-style";
+import { FIGHT_STYLES, type FightStyle } from "../models/fight-style";
+import { SUB_ELEMENTS } from "../models/sub-element-enum";
 
 interface TransformationSelectionProps {
   character: Character;
   value: Transformation | null;
   onChange: (transformation: Transformation) => void;
 }
-
-
 
 export const TransformationSelection: React.FC<TransformationSelectionProps> = ({ character, value, onChange }) => {
   const availableTransformations = (): Transformation[] => {
@@ -26,11 +24,11 @@ export const TransformationSelection: React.FC<TransformationSelectionProps> = (
       availableTransformations = availableTransformations.filter(t => t !== "Animal");
     }
 
-    if (character.elements.length !== 1 || !ELEMENTS.includes(character.specialization as any)) {
+    if (character.elements.length !== 1 || !SUB_ELEMENTS.map(s => s.name).includes(character.specialization)) {
       availableTransformations = availableTransformations.filter(t => t !== "Golem" && t !== "Area");
     }
 
-    if (!FIGHT_STYLES.includes(character.specialization as any)) {
+    if (!FIGHT_STYLES.includes(character.specialization as FightStyle)) {
       availableTransformations = availableTransformations.filter(t => t !== "Weapon");
     }
 

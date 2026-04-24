@@ -33,9 +33,9 @@ export interface SubElement {
     id: string;            // unique id (snake_case)
     name: string;          // human name
     element: Element;
-    modifiers?: ElementModifiers;
-    status?: StatusEffect[];
-    special?: SpecialBehavior;
-    notes?: string;        // brief designer notes
+    // modifiers?: ElementModifiers;
+    // status?: StatusEffect[];
+    // special?: SpecialBehavior;
+    // notes?: string;        // brief designer notes
 }
 

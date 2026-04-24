@@ -1,5 +1,6 @@
-import { Element, SubElement } from "./elements";
-import {  StatusEffect } from "./status-effect";
+import type { SubElement } from "./elements";
+import { Element } from "./elements";
+import type { StatusEffect } from "./status-effect";
 
 // knockback added to the Attack interface
 // A Synergy Resolver system that returns combined effects for elemental pairs
@@ -14,7 +15,7 @@ import {  StatusEffect } from "./status-effect";
 // ✅ Visual graph (ASCII or JSON) for elemental relationships
 // ✅ Attack-builder GUI mockup (React)
 
-export const SUB_ELEMENTS: SubElement[] = [
+export const SUB_ELEMENT_ATTACKS: SubElement[] = [
     // --- GRASS ---
     {
         id: "wood",
@@ -531,5 +532,5 @@ export const SUB_ELEMENTS: SubElement[] = [
     },
 ];
 
-export default SUB_ELEMENTS;
+export default SUB_ELEMENT_ATTACKS;
 

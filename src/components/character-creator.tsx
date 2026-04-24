@@ -13,6 +13,8 @@ import { SummonSelection } from "./summon-selection";
 import type { Summon } from "../models/summon";
 import { TransformationSelection } from "./transformation-selection";
 import type { Transformation } from "../models/transformation";
+import { SubElementSelection } from "./sub-element-selection";
+import { SUB_ELEMENTS } from "../models/sub-element-enum";
 
 type Option = {
   id: string;
@@ -49,6 +51,7 @@ export function CharacterCreator() {
   const [selectedAffinities, setSelectedAffinities] = useState<Affinity[]>([]);
   const [selectedFightStyles, setSelectedFightStyles] = useState<FightStyle[]>([]);
   const [selectedSummons, setSelectedSummons] = useState<Summon[]>([]);
+  const [selectedSubElements, setSelectedSubElements] = useState<string[]>([]);
   const [classStats, setClassStats] = useState<ClassInput>({
     name: "",
     health: 3,
@@ -77,6 +80,7 @@ export function CharacterCreator() {
     associatedEquipment: undefined,
     specialization: selectedSingle,
     summons: selectedSummons,
+    subElements: selectedSubElements,
   };
 
   return (
@@ -100,6 +104,14 @@ export function CharacterCreator() {
           <ElementSelection
             selectedElements={selectedElements}
             onChange={setSelectedElements}
+          />
+        </section>
+
+        <section className="w-full">
+          <SubElementSelection
+            characterElements={selectedElements}
+            selectedSubElements={selectedSubElements}
+            onChange={setSelectedSubElements}
           />
         </section>
 
@@ -132,7 +144,10 @@ export function CharacterCreator() {
 
         <section className="w-full">
           {[
-            ...character.elements.map(e => ({ type: 'Element', value: e })),
+            ...((character.subElements ?? []).map(id => {
+              const se = SUB_ELEMENTS.find(s => s.id === id);
+              return { type: 'SubElement', value: se ? se.name : id };
+            })),
             ...character.affinities.map(a => ({ type: 'Affinity', value: a })),
             ...character.fightStyles.map(f => ({ type: 'Fight Style', value: f })),
             ...character.summons.map(s => ({ type: 'Summon', value: s.toString() })),
