@@ -1,10 +1,10 @@
-import { Attack } from "../models/attack";
-import { SubElement } from "../models/elements";
+import type { Attack } from "../models/attack";
+import { type SubElement } from "../models/elements";
 
 export function generateAttacks() : Attack[] {
     const elements: SubElement[] = [];
     const attacks: Attack[] = [];
-    var allAttacks: Attack[] =  [];
+    const allAttacks: Attack[] =  [];
     
     for (const element of elements) {
         for (let shape of attacks) {

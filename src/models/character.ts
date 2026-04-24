@@ -4,6 +4,7 @@ import { Element } from "./elements";
 import type { Equipment } from "./equipment";
 import type { Speciality } from "./speciality";
 import type { FightStyle } from "./fight-style";
+import type { Summon } from "./summon";
 // import { Skin } from "./skin";
 
 export interface Character {
@@ -20,7 +21,8 @@ export interface Character {
     fightStyles: FightStyle[];
     learnableAttacks: Attack[];
     possibleSpecialities: Speciality[];
-    associatedEquipment: Equipment;
+    associatedEquipment: Equipment | undefined;
     specialization: string;
+    summons: Summon[];
     //skins: Skin[];
 }

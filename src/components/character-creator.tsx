@@ -9,6 +9,10 @@ import { CharacterAppearance } from './appearance-selection';
 import type { Affinity } from '../models/affinity';
 import type { FightStyle } from "../models/fight-style";
 import { FightStyleSelection } from "./fight-style-selection";
+import { SummonSelection } from "./summon-selection";
+import type { Summon } from "../models/summon";
+import { TransformationSelection } from "./transformation-selection";
+import type { Transformation } from "../models/transformation";
 
 type Option = {
   id: string;
@@ -34,8 +38,9 @@ const hairOptions: Option[] = [
   { id: 'hair-3', label: 'Hair 3', src: new URL('../assets/character/hair-3.svg', import.meta.url).toString() },
 ];
 
-export function CharacterCreator() {
 
+export function CharacterCreator() {
+  const [selectedTransformation, setSelectedTransformation] = useState<Transformation | null>(null);
   const [selectedSingle, setSelectedSingle] = useState<string>("");
   const [faceId, setFaceId] = useState(faceOptions[0].id);
   const [eyesId, setEyesId] = useState(eyeOptions[0].id);
@@ -43,6 +48,7 @@ export function CharacterCreator() {
   const [selectedElements, setSelectedElements] = useState<Element[]>([]);
   const [selectedAffinities, setSelectedAffinities] = useState<Affinity[]>([]);
   const [selectedFightStyles, setSelectedFightStyles] = useState<FightStyle[]>([]);
+  const [selectedSummons, setSelectedSummons] = useState<Summon[]>([]);
   const [classStats, setClassStats] = useState<ClassInput>({
     name: "",
     health: 3,
@@ -68,10 +74,10 @@ export function CharacterCreator() {
     fightStyles: selectedFightStyles,
     learnableAttacks: [],
     possibleSpecialities: [],
-    associatedEquipment: undefined as any,
+    associatedEquipment: undefined,
     specialization: selectedSingle,
+    summons: selectedSummons,
   };
-
 
   return (
     <div className="card w-full max-w-3xl mx-auto bg-base-200 shadow-lg">
@@ -112,14 +118,24 @@ export function CharacterCreator() {
         </section>
 
         <section className="w-full">
+          <SummonSelection
+            selectedSummons={selectedSummons}
+            onChange={setSelectedSummons}
+          />
+        </section>
+
+
+        <section className="w-full">
           <ClassSelection value={classStats} onChange={setClassStats} />
         </section>
+
 
         <section className="w-full">
           {[
             ...character.elements.map(e => ({ type: 'Element', value: e })),
             ...character.affinities.map(a => ({ type: 'Affinity', value: a })),
-            ...character.fightStyles.map(f => ({ type: 'FightStyle', value: f })),
+            ...character.fightStyles.map(f => ({ type: 'Fight Style', value: f })),
+            ...character.summons.map(s => ({ type: 'Summon', value: s.toString() })),
           ].map(option => (
             <label key={option.type + '-' + option.value} className="flex items-center gap-1 cursor-pointer px-2 py-1 rounded border border-base-300 bg-base-100 hover:bg-base-200 transition">
               <input
@@ -136,6 +152,20 @@ export function CharacterCreator() {
           ))}
         </section>
 
+        {character.specialization && (
+          <section className="w-full">
+            <TransformationSelection
+              character={character}
+              value={selectedTransformation}
+              onChange={setSelectedTransformation}
+            />
+          </section>
+        )}
+
+        <section className="w-full">
+          
+        </section>
+
         <div className="w-full flex justify-center">
           <button
             type="button"
@@ -149,7 +179,9 @@ export function CharacterCreator() {
         </div>
         <div className="mt-4 text-sm text-base-content w-full">
           <strong>Character object:</strong>
-          <pre className="mockup-code bg-base-100 p-2 rounded-md overflow-x-auto border border-base-300 mt-2">{JSON.stringify(character, null, 2)}</pre>
+          <pre className="mockup-code bg-base-100 p-2 rounded-md overflow-x-auto border border-base-300 mt-2">
+            {JSON.stringify(character, null, 2)}
+          </pre>
         </div>
       </div>
     </div>
