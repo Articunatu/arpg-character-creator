@@ -33,6 +33,11 @@ export interface SubElement {
     id: string;            // unique id (snake_case)
     name: string;          // human name
     element: Element;
+    /**
+     * Optional damage type for this sub-element (e.g., "force", "thermal").
+     * If not set, fallback logic should be used.
+     */
+    damageType?: string;
     // modifiers?: ElementModifiers;
     // status?: StatusEffect[];
     // special?: SpecialBehavior;
