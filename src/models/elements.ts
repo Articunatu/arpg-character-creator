@@ -1,6 +1,3 @@
-import type { StatusEffect } from "./status-effect";
-import type { SpecialBehavior } from "./special-behavior";
-import type { ElementModifiers } from "./element-modifiers";
 
 export type Element =
     | "Grass"
@@ -28,19 +25,3 @@ export const ELEMENTS: Element[] = [
     "Ray",
     "Space",
 ];
-
-export interface SubElement {
-    id: string;            // unique id (snake_case)
-    name: string;          // human name
-    element: Element;
-    /**
-     * Optional damage type for this sub-element (e.g., "force", "thermal").
-     * If not set, fallback logic should be used.
-     */
-    damageType?: string;
-    // modifiers?: ElementModifiers;
-    // status?: StatusEffect[];
-    // special?: SpecialBehavior;
-    // notes?: string;        // brief designer notes
-}
-

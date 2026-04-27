@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { SUB_ELEMENTS } from "../models/sub-element-enum";
+import { SUB_ELEMENTS } from "../models/sub-element-attacks";
 import type { Element } from "../models/elements";
 
 

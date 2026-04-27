@@ -12,4 +12,5 @@ export type SpecialKind =
     | "StealResource"
     | "SpawnMinion"
     | "Split"
-    | "ArmorIgnore";
+    | "ArmorIgnore"
+    | "Bounce";

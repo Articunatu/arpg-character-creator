@@ -1,18 +1,44 @@
-import type { Attack } from "../models/attack";
 import type { Character } from "../models/character";
+import type { Ability } from "../extensions/generate-abilities";
+import { generateAbilities } from "../extensions/generate-abilities";
 
 interface AttackSelectionProps {
     character: Character;
-    selectedAttacks?: Attack[];
-    onChange?: (attacks: Attack[]) => void;
+    selectedAttack?: Ability;
+    onSelect?: (attackName: Ability) => void;
 }
 
-export const AttackSelection: React.FC<AttackSelectionProps> = ({ character, selectedAttacks, onChange }) => {
+export const AttackSelection: React.FC<AttackSelectionProps> = ({ character, selectedAttack, onSelect }) => {
+    const abilities: Ability[] = generateAbilities(character);
+
     return (
         <div className="p-4">
-            <h3 className="text-lg font-bold mb-2">Select 4 base attacks</h3>
+            <h3 className="text-lg font-bold mb-2">Select an Attack</h3>
             <div className="flex flex-wrap gap-2">
-                
+                {abilities.map((ability) => (
+                    <label
+                        key={ability.name}
+                        className={`flex items-center gap-1 cursor-pointer px-2 py-1 rounded border border-base-300 bg-base-100 hover:bg-base-200 transition ${selectedAttack === ability ? "ring-2 ring-primary" : ""}`}
+                    >
+                        <input
+                            type="radio"
+                            name="attackSelection"
+                            value={ability.name}
+                            checked={selectedAttack === ability}
+                            onChange={() => onSelect && onSelect(ability)}
+                            className="radio radio-primary mr-1"
+                        />
+                        <span className="text-sm font-semibold">{ability.name}</span>
+                        <span className="text-xs text-gray-400 ml-2">{ability.damageType}</span>
+                        <span className="text-xs ml-2">DMG: {ability.stats.damage}</span>
+                        <span className="text-xs ml-2">SPD: {ability.stats.speed}</span>
+                        {ability.status.length > 0 && (
+                            <span className="badge badge-outline badge-xs ml-2">{ability.status.join(", ")}</span>
+                        )}
+                    </label>
+                ))}
             </div>
+            {abilities.length === 0 && <div className="mt-2 text-sm text-gray-500">No attacks available for this character.</div>}
         </div>
-);}
+    );
+};

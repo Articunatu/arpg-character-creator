@@ -1,7 +1,7 @@
 import type { Character } from "../models/character";
 import type { Attack } from "../models/attack";
-import type { SubElement } from "../models/elements";
-import { SUB_ELEMENT_ATTACKS } from "../models/sub-element-attacks";
+import type { SubElement } from "../models/sub-element";
+import { SUB_ELEMENTS } from "../models/sub-element-attacks";
 import { CREATION_SHAPES, CONTROL_ATTACKS, INFUSION_MOVES } from "../models/shapes";
 
 export type Ability = {
@@ -13,6 +13,8 @@ export type Ability = {
     damageType: string;
     status: string[];
 };
+
+export function generateAbilities(player: Character): Ability[] {
 
     const abilities: Ability[] = [];
 
@@ -62,7 +64,7 @@ function getBaseAttacksForAffinity(affinity: string): Attack[] {
 }
 
 function applyModifiers(base: Attack, sub: SubElement): Attack {
-    const m = (sub as any).modifiers ?? {};
+    const m = sub.modifiers ?? {};
 
     return {
         ...base,
@@ -99,7 +101,7 @@ function computeCost(baseCost: number, sub: SubElement, stats: Attack) {
         stats.range * 0.15 +
         stats.lasting * 0.2;
 
-    if ((sub as any).status?.length) cost += 1;
+    if (sub.status?.length) cost += 1;
 
     return Math.round(cost);
 }
@@ -134,13 +136,13 @@ function buildAbility(sub: SubElement, base: Attack, player: Character): Ability
         recharge: derived.recharge,
         startup: derived.startup,
         cost,
-        damageType: (sub as any).damageType ?? "hybrid",
-        status: (sub as any).status ?? [],
+        damageType: sub.damageType ?? "hybrid",
+        status: sub.status ?? [],
     };
 }
 
 function limitAbilities(abilities: Ability[], player: Character): Ability[] {
-    let max = 8;
+    let max = 100;
     max -= Math.floor((player.elements?.length ?? 0) / 2);
     max -= Math.floor((player.affinities?.length ?? 0) / 2);
     max -= Math.floor((player.fightStyles?.length ?? 0) / 2);
@@ -163,40 +165,32 @@ function powerScore(a: Ability) {
 
 // Helper to find an attack sub-element by id
 export function findSubElementById(id: string): SubElement | undefined {
-    return SUB_ELEMENT_ATTACKS.find(se => se.id === id);
+    return SUB_ELEMENTS.find(se => se.id === id);
 }
 
 // Expands player-selected sub-elements into attack sub-elements (no duplicates)
-export function resolveAttackSubElements(player: Character): SubElement[] {
-    const selected = player.subElements || [];
+function resolveAttackSubElements(player: Character): SubElement[] {
     const result: SubElement[] = [];
-    const seen = new Set<string>();
+    const visited = new Set();
 
-    for (const id of selected) {
-        const base = findSubElementById(id);
-        if (base && !seen.has(base.id)) {
-            result.push(base);
-            seen.add(base.id);
-        }
+    function add(id: string) {
+        if (visited.has(id)) return;
+        visited.add(id);
 
-        // EXPANSIONS (example rules, expand as needed)
-        if (id === "ice") {
-            for (const extra of ["freeze", "icicle"]) {
-                const sub = findSubElementById(extra);
-                if (sub && !seen.has(sub.id)) {
-                    result.push(sub);
-                    seen.add(sub.id);
-                }
+        const sub = SUB_ELEMENTS.find(se => se.id === id);
+        if (!sub) return;
+
+        result.push(sub);
+
+        if (Array.isArray(sub.derivesInto)) {
+            for (const child of sub.derivesInto) {
+                add(child);
             }
         }
-        if (id === "fire" || id === "lava") {
-            const sub = findSubElementById("heat");
-            if (sub && !seen.has(sub.id)) {
-                result.push(sub);
-                seen.add(sub.id);
-            }
-        }
-        // Add more expansion rules here as needed
+    }
+
+    for (const id of player.subElements || []) {
+        add(id);
     }
 
     return result;

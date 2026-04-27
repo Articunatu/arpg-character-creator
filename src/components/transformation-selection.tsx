@@ -3,7 +3,7 @@ import type { Transformation } from "../models/transformation";
 import type { Character } from "../models/character";
 import { Summon } from "../models/summon";
 import { FIGHT_STYLES, type FightStyle } from "../models/fight-style";
-import { SUB_ELEMENTS } from "../models/sub-element-enum";
+import { SUB_ELEMENTS } from "../models/sub-element-attacks";
 
 interface TransformationSelectionProps {
   character: Character;

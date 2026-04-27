@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { ClassSelection } from './class-selection';
 import type { ClassInput } from '../models/class-input';
 import { AffinitySelection } from './affinity-selection';
-import { CharacterAppearance } from './appearance-selection';
+// import { CharacterAppearance } from './appearance-selection';
 import type { Affinity } from '../models/affinity';
 import type { FightStyle } from "../models/fight-style";
 import { FightStyleSelection } from "./fight-style-selection";
@@ -14,39 +14,44 @@ import type { Summon } from "../models/summon";
 import { TransformationSelection } from "./transformation-selection";
 import type { Transformation } from "../models/transformation";
 import { SubElementSelection } from "./sub-element-selection";
-import { SUB_ELEMENTS } from "../models/sub-element-enum";
+import { SUB_ELEMENTS } from "../models/sub-element-attacks";
 
-type Option = {
-  id: string;
-  label: string;
-  src: string;
-};
+import { AttackSelection } from "./attack-selection";
+import type { Ability } from "../extensions/generate-abilities";
 
-const faceOptions: Option[] = [
-  { id: 'face-1', label: 'Face 1', src: new URL('../assets/character/face-1.svg', import.meta.url).toString() },
-  { id: 'face-2', label: 'Face 2', src: new URL('../assets/character/face-2.svg', import.meta.url).toString() },
-  { id: 'face-3', label: 'Face 3', src: new URL('../assets/character/face-3.svg', import.meta.url).toString() },
-];
+// type Option = {
+//   id: string;
+//   label: string;
+//   src: string;
+// };
 
-const eyeOptions: Option[] = [
-  { id: 'eyes-1', label: 'Eyes 1', src: new URL('../assets/character/eyes-1.svg', import.meta.url).toString() },
-  { id: 'eyes-2', label: 'Eyes 2', src: new URL('../assets/character/eyes-2.svg', import.meta.url).toString() },
-  { id: 'eyes-3', label: 'Eyes 3', src: new URL('../assets/character/eyes-3.svg', import.meta.url).toString() },
-];
+// const faceOptions: Option[] = [
+//   { id: 'face-1', label: 'Face 1', src: new URL('../assets/character/face-1.svg', import.meta.url).toString() },
+//   { id: 'face-2', label: 'Face 2', src: new URL('../assets/character/face-2.svg', import.meta.url).toString() },
+//   { id: 'face-3', label: 'Face 3', src: new URL('../assets/character/face-3.svg', import.meta.url).toString() },
+// ];
 
-const hairOptions: Option[] = [
-  { id: 'hair-1', label: 'Hair 1', src: new URL('../assets/character/hair-1.svg', import.meta.url).toString() },
-  { id: 'hair-2', label: 'Hair 2', src: new URL('../assets/character/hair-2.svg', import.meta.url).toString() },
-  { id: 'hair-3', label: 'Hair 3', src: new URL('../assets/character/hair-3.svg', import.meta.url).toString() },
-];
+// const eyeOptions: Option[] = [
+//   { id: 'eyes-1', label: 'Eyes 1', src: new URL('../assets/character/eyes-1.svg', import.meta.url).toString() },
+//   { id: 'eyes-2', label: 'Eyes 2', src: new URL('../assets/character/eyes-2.svg', import.meta.url).toString() },
+//   { id: 'eyes-3', label: 'Eyes 3', src: new URL('../assets/character/eyes-3.svg', import.meta.url).toString() },
+// ];
+
+// const hairOptions: Option[] = [
+//   { id: 'hair-1', label: 'Hair 1', src: new URL('../assets/character/hair-1.svg', import.meta.url).toString() },
+//   { id: 'hair-2', label: 'Hair 2', src: new URL('../assets/character/hair-2.svg', import.meta.url).toString() },
+//   { id: 'hair-3', label: 'Hair 3', src: new URL('../assets/character/hair-3.svg', import.meta.url).toString() },
+// ];
 
 
 export function CharacterCreator() {
   const [selectedTransformation, setSelectedTransformation] = useState<Transformation | null>(null);
+  const [selectedAttack, setSelectedAttack] = useState<Ability>();
   const [selectedSingle, setSelectedSingle] = useState<string>("");
-  const [faceId, setFaceId] = useState(faceOptions[0].id);
-  const [eyesId, setEyesId] = useState(eyeOptions[0].id);
-  const [hairId, setHairId] = useState(hairOptions[0].id);
+  const [confirmed, setConfirmed] = useState(false);
+  // const [faceId, setFaceId] = useState(faceOptions[0].id);
+  // const [eyesId, setEyesId] = useState(eyeOptions[0].id);
+  // const [hairId, setHairId] = useState(hairOptions[0].id);
   const [selectedElements, setSelectedElements] = useState<Element[]>([]);
   const [selectedAffinities, setSelectedAffinities] = useState<Affinity[]>([]);
   const [selectedFightStyles, setSelectedFightStyles] = useState<FightStyle[]>([]);
@@ -81,7 +86,8 @@ export function CharacterCreator() {
     specialization: selectedSingle,
     summons: selectedSummons,
     subElements: selectedSubElements,
-  };
+    transformation: selectedTransformation || null,
+    };
 
   return (
     <div className="card w-full max-w-3xl mx-auto bg-base-200 shadow-lg">
@@ -177,15 +183,22 @@ export function CharacterCreator() {
           </section>
         )}
 
-        <section className="w-full">
-          
+        {character.transformation && (
+          <section className="w-full">
+            <AttackSelection
+              character={character}
+              selectedAttack={selectedAttack}
+              onSelect={setSelectedAttack}
+          />
         </section>
+        )}
 
         <div className="w-full flex justify-center">
           <button
             type="button"
             onClick={() => {
-              alert(`Selected: ${faceId}, ${eyesId}, ${hairId}\nElements: ${selectedElements.join(", ")}\nAffinities: ${selectedAffinities.join(", ")}\nFight Styles: ${selectedFightStyles.join(", ")}`);
+              alert(`Selected:\nElements: ${selectedElements.join(", ")}\nAffinities: ${selectedAffinities.join(", ")}\nFight Styles: ${selectedFightStyles.join(", ")}`);
+              setConfirmed(true);
             }}
             className="btn btn-primary btn-wide"
           >
@@ -194,7 +207,11 @@ export function CharacterCreator() {
         </div>
         <div className="mt-4 text-sm text-base-content w-full">
           <strong>Character object:</strong>
-          <pre className="mockup-code bg-base-100 p-2 rounded-md overflow-x-auto border border-base-300 mt-2">
+          <pre
+            className={
+              `${!confirmed ? "mockup-code " : ""}bg-base-100 p-2 rounded-md overflow-x-auto border border-base-300 mt-2`
+            }
+          >
             {JSON.stringify(character, null, 2)}
           </pre>
         </div>
