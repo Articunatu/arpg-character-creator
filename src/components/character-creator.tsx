@@ -46,7 +46,7 @@ import type { Ability } from "../extensions/generate-abilities";
 
 export function CharacterCreator() {
   const [selectedTransformation, setSelectedTransformation] = useState<Transformation | null>(null);
-  const [selectedAttack, setSelectedAttack] = useState<Ability>();
+  const [selectedAttacks, setSelectedAttacks] = useState<Ability[]>([]);
   const [selectedSingle, setSelectedSingle] = useState<string>("");
   const [confirmed, setConfirmed] = useState(false);
   // const [faceId, setFaceId] = useState(faceOptions[0].id);
@@ -187,10 +187,10 @@ export function CharacterCreator() {
           <section className="w-full">
             <AttackSelection
               character={character}
-              selectedAttack={selectedAttack}
-              onSelect={setSelectedAttack}
-          />
-        </section>
+              selectedAttacks={selectedAttacks}
+              onChange={setSelectedAttacks}
+            />
+          </section>
         )}
 
         <div className="w-full flex justify-center">
