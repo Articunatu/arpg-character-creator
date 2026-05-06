@@ -514,7 +514,7 @@ export const SUB_ELEMENTS: SubElement[] = [
     },
     {
         id: "anti_energy",
-        name: "Anti-energy / Steal Energy",
+        name: "Anti-Energy",
         element: "Space",
         damageType: "energy",
         modifiers: { damageMultiplier: 0.9 },

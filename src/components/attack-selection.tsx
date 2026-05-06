@@ -14,22 +14,19 @@ export const AttackSelection: React.FC<AttackSelectionProps> = ({ character, sel
     const [selected, setSelected] = React.useState<Ability[]>(selectedAttacks || []);
 
     const handleToggle = (ability: Ability) => {
-        if (!selected.some(a => a.name === ability.name) && selected.length >= 4) 
+        if (!selected.some(a => a.name === ability.name) && selected.length >= 8) {
             return;
-
+        }
         const updated = selected.some(a => a.name === ability.name)
             ? selected.filter(a => a.name !== ability.name)
             : [...selected, ability];
-            
         setSelected(updated);
-
-        if (onChange) 
-            onChange(updated);
+        if (onChange) onChange(updated);
     };
 
     return (
         <div className="p-4">
-            <h3 className="text-lg font-bold mb-2">Select up to 4 attacks</h3>
+            <h3 className="text-lg font-bold mb-2">Select up to 8 attacks</h3>
             <div className="flex flex-wrap gap-2">
                 {abilities.map((ability) => (
                     <label
@@ -43,7 +40,7 @@ export const AttackSelection: React.FC<AttackSelectionProps> = ({ character, sel
                             checked={selected.some(a => a.name === ability.name)}
                             onChange={() => handleToggle(ability)}
                             className="checkbox checkbox-sm mr-1"
-                            disabled={!selected.some(a => a.name === ability.name) && selected.length >= 4}
+                            disabled={!selected.some(a => a.name === ability.name) && selected.length >= 8}
                         />
                         <span className="text-sm font-semibold">{ability.name}</span>
                         <span className="text-xs text-gray-400 ml-2">{ability.damageType}</span>

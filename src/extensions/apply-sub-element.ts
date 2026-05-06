@@ -1,5 +1,5 @@
 import type { Attack } from "../models/attack";
-import type { SubElement } from "../models/elements";
+import type { SubElement } from "../models/sub-element";
 
 export function applySubElement(attack: Attack, sub: SubElement): Attack {
     const m = sub.modifiers ?? {};

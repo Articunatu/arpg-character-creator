@@ -6,7 +6,7 @@ export const CREATION_SHAPES: Attack[] = [
 	{ name: "Beam", speed: 9, damage: 6, cost: 3, recharge: 5, startup: 2, range: 10, hitbox: [], knockback: 4, lasting: 4, isMovement: false, isContact: false, hasTarget: true },
 	{ name: "Geometry", speed: 6, damage: 6, cost: 3, recharge: 5, startup: 3, range: 6, hitbox: [], knockback: 5, lasting: 3, isMovement: false, isContact: false, hasTarget: true },
 	{ name: "Golem", speed: 2, damage: 9, cost: 7, recharge: 9, startup: 6, range: 3, hitbox: [], knockback: 8, lasting: 8, isMovement: false, isContact: false, hasTarget: true },
-	{ name: "Pillar / Prison", speed: 1, damage: 7, cost: 5, recharge: 8, startup: 5, range: 5, hitbox: [], knockback: 6, lasting: 7, isMovement: false, isContact: false, hasTarget: true },
+	{ name: "Pillar", speed: 1, damage: 7, cost: 5, recharge: 8, startup: 5, range: 5, hitbox: [], knockback: 6, lasting: 7, isMovement: false, isContact: false, hasTarget: true },
 	{ name: "Projectile(s)", speed: 8, damage: 6, cost: 3, recharge: 4, startup: 2, range: 9, hitbox: [], knockback: 5, lasting: 2, isMovement: false, isContact: false, hasTarget: true },
 	{ name: "Spikes", speed: 2, damage: 8, cost: 4, recharge: 6, startup: 3, range: 4, hitbox: [], knockback: 6, lasting: 6, isMovement: false, isContact: false, hasTarget: true },
 	{ name: "Storm", speed: 5, damage: 7, cost: 6, recharge: 8, startup: 5, range: 8, hitbox: [], knockback: 4, lasting: 7, isMovement: false, isContact: false, hasTarget: true },
