@@ -79,3 +79,14 @@ export const INFUSION_MOVES: Attack[] = [
 	{ name: "Wing", speed: 7, damage: 5, cost: 2, recharge: 3, startup: 2, range: 3, hitbox: [], knockback: 8, lasting: 3, isMovement: true, isContact: true, hasTarget: true },
 	{ name: "Stomp", speed: 5, damage: 9, cost: 2, recharge: 6, startup: 4, range: 3, hitbox: [], knockback: 10, lasting: 3, isMovement: true, isContact: true, hasTarget: true }
 ];
+
+// 4 Base
+// Creation RT
+// Punch / Kick RB
+// Control / Burst / Extension LT
+// 
+
+// Non-aim
+// Infusion B
+// Shape X
+// Summon Y
