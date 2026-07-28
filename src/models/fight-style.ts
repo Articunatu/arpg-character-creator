@@ -1,7 +1,7 @@
 
 export type FightStyle =
     | "Arching"
-    | "Box"
+    | "Punch"
     | "Claw"
     | "Hammer"
     | "Kick"
@@ -14,7 +14,7 @@ export type FightStyle =
 
 export const FIGHT_STYLES: FightStyle[] = [
     "Arching",
-    "Box",
+    "Punch",
     "Claw",
     "Hammer",
     "Kick",

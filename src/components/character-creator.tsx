@@ -37,6 +37,18 @@ import type { Ability } from "../extensions/generate-abilities";
 //   { id: 'eyes-3', label: 'Eyes 3', src: new URL('../assets/character/eyes-3.svg', import.meta.url).toString() },
 // ];
 
+// const eyeBrowOptions: Option[] = [
+//   { id: 'eyebrow-1', label: 'Eyebrow 1', src: new URL('../assets/character/eyebrow-1.svg', import.meta.url).toString() },
+//   { id: 'eyebrow-2', label: 'Eyebrow 2', src: new URL('../assets/character/eyebrow-2.svg', import.meta.url).toString() },
+//   { id: 'eyebrow-3', label: 'Eyebrow 3', src: new URL('../assets/character/eyebrow-3.svg', import.meta.url).toString() },
+// ];
+
+// const noseOptions: Option[] = [
+//   { id: 'nose-1', label: 'Nose 1', src: new URL('../assets/character/nose-1.svg', import.meta.url).toString() },
+//   { id: 'nose-2', label: 'Nose 2', src: new URL('../assets/character/nose-2.svg', import.meta.url).toString() },
+//   { id: 'nose-3', label: 'Nose 3', src: new URL('../assets/character/nose-3.svg', import.meta.url).toString() },
+// ];
+
 // const hairOptions: Option[] = [
 //   { id: 'hair-1', label: 'Hair 1', src: new URL('../assets/character/hair-1.svg', import.meta.url).toString() },
 //   { id: 'hair-2', label: 'Hair 2', src: new URL('../assets/character/hair-2.svg', import.meta.url).toString() },
@@ -88,6 +100,14 @@ export function CharacterCreator() {
     subElements: selectedSubElements,
     transformation: selectedTransformation || null,
     };
+
+    const attacks = selectedAttacks.map(a => ({
+      name: a.name,
+      damage: a.stats.damage,
+      speed: a.stats.speed,
+      cost: a.cost,
+      damageType: a.damageType,
+    }));
 
   return (
     <div className="card w-full max-w-3xl mx-auto bg-base-200 shadow-lg">
@@ -197,7 +217,7 @@ export function CharacterCreator() {
           <button
             type="button"
             onClick={() => {
-              alert(`Selected:\nElements: ${selectedElements.join(", ")}\nAffinities: ${selectedAffinities.join(", ")}\nFight Styles: ${selectedFightStyles.join(", ")}`);
+              alert(`Selected:\nElements: ${selectedElements.join(", ")}\nAffinities: ${selectedAffinities.join(", ")}\nFight Styles: ${selectedFightStyles.join(", ")}\nAttacks: ${selectedAttacks.map(a => a.name).join(", ")}`);
               setConfirmed(true);
             }}
             className="btn btn-primary btn-wide"
@@ -212,7 +232,11 @@ export function CharacterCreator() {
               `${!confirmed ? "mockup-code " : ""}bg-base-100 p-2 rounded-md overflow-x-auto border border-base-300 mt-2`
             }
           >
-            {JSON.stringify(character, null, 2)}
+            {JSON.stringify(
+              confirmed ? { ...character, attacks } : character,
+              null,
+              2
+            )}
           </pre>
         </div>
       </div>
