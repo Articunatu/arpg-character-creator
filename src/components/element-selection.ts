@@ -1,5 +1,5 @@
-import { type Element, ELEMENTS } from "../../models/elements";
-import { h } from "../dom";
+import { type Element, ELEMENTS } from "../models/elements";
+import { h } from "../vanilla/dom";
 
 export interface ElementSelectionProps {
     selectedElements?: Element[];

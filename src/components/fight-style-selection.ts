@@ -1,5 +1,5 @@
-import { FIGHT_STYLES, type FightStyle } from "../../models/fight-style";
-import { h } from "../dom";
+import { FIGHT_STYLES, type FightStyle } from "../models/fight-style";
+import { h } from "../vanilla/dom";
 
 export interface FightStyleSelectionProps {
     selectedFightStyles?: FightStyle[];

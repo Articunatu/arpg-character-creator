@@ -1,5 +1,5 @@
-import { type Affinity, AFFINITIES } from "../../models/affinity";
-import { h } from "../dom";
+import { type Affinity, AFFINITIES } from "../models/affinity";
+import { h } from "../vanilla/dom";
 
 export interface AffinitySelectionProps {
     selectedAffinities?: Affinity[];

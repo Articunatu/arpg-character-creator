@@ -6,16 +6,16 @@ import { createSummonSelection } from "./summon-selection";
 import { createClassSelection } from "./class-selection";
 import { createTransformationSelection } from "./transformation-selection";
 import { createAttackSelection } from "./attack-selection";
-import { SUB_ELEMENTS } from "../../models/sub-element-attacks";
-import type { Element } from "../../models/elements";
-import type { Affinity } from "../../models/affinity";
-import type { FightStyle } from "../../models/fight-style";
-import type { Summon } from "../../models/summon";
-import type { Transformation } from "../../models/transformation";
-import type { ClassInput } from "../../models/class-input";
-import type { Character } from "../../models/character";
-import type { Ability } from "../../extensions/generate-abilities";
-import { h, mount } from "../dom";
+import { SUB_ELEMENTS } from "../models/sub-element-attacks";
+import type { Element } from "../models/elements";
+import type { Affinity } from "../models/affinity";
+import type { FightStyle } from "../models/fight-style";
+import type { Summon } from "../models/summon";
+import type { Transformation } from "../models/transformation";
+import type { ClassInput } from "../models/class-input";
+import type { Character } from "../models/character";
+import type { Ability } from "../extensions/generate-abilities";
+import { h, mount } from "../vanilla/dom";
 
 export function createCharacterCreator(): HTMLElement {
     // --- State ---

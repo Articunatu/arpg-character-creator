@@ -1,5 +1,4 @@
-import "../index.css";
-import { createCharacterCreator } from "./components/character-creator";
+import { createCharacterCreator } from "./src/components/character-creator";
 
 const root = document.getElementById("root");
 if (root) {

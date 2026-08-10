@@ -1,5 +1,5 @@
-import type { ClassInput } from "../../models/class-input";
-import { h } from "../dom";
+import type { ClassInput } from "../models/class-input";
+import { h } from "../vanilla/dom";
 
 export interface ClassSelectionProps {
     value: ClassInput;

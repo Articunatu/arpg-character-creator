@@ -1,7 +1,7 @@
-import type { Character } from "../../models/character";
-import type { Ability } from "../../extensions/generate-abilities";
-import { generateAbilities } from "../../extensions/generate-abilities";
-import { h } from "../dom";
+import type { Character } from "../models/character";
+import type { Ability } from "../extensions/generate-abilities";
+import { generateAbilities } from "../extensions/generate-abilities";
+import { h } from "../vanilla/dom";
 
 export interface AttackSelectionProps {
     character: Character;

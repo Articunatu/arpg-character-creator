@@ -1,9 +1,9 @@
-import type { Transformation } from "../../models/transformation";
-import type { Character } from "../../models/character";
-import { Summon } from "../../models/summon";
-import { FIGHT_STYLES, type FightStyle } from "../../models/fight-style";
-import { SUB_ELEMENTS } from "../../models/sub-element-attacks";
-import { h } from "../dom";
+import type { Transformation } from "../models/transformation";
+import type { Character } from "../models/character";
+import { Summon } from "../models/summon";
+import { FIGHT_STYLES, type FightStyle } from "../models/fight-style";
+import { SUB_ELEMENTS } from "../models/sub-element-attacks";
+import { h } from "../vanilla/dom";
 
 export interface TransformationSelectionProps {
     character: Character;
@@ -18,7 +18,7 @@ export function createTransformationSelection({ character, value, onChange }: Tr
         ];
 
         const summonValues = Object.values(Summon).slice(0, -2);
-        if (!summonValues.includes(character.specialization)) {
+        if (!summonValues.includes(character.specialization as Summon)) {
             transformations = transformations.filter(t => t !== "Animal");
         }
 

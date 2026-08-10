@@ -1,6 +1,6 @@
-import { Summon } from "../../models/summon";
-import { SUMMONS } from "../../models/summons";
-import { h } from "../dom";
+import { Summon } from "../models/summon";
+import { SUMMONS } from "../models/summons";
+import { h } from "../vanilla/dom";
 
 export interface SummonSelectionProps {
     selectedSummons?: Summon[];

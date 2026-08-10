@@ -1,6 +1,6 @@
-import { SUB_ELEMENTS } from "../../models/sub-element-attacks";
-import type { Element } from "../../models/elements";
-import { h } from "../dom";
+import { SUB_ELEMENTS } from "../models/sub-element-attacks";
+import type { Element } from "../models/elements";
+import { h } from "../vanilla/dom";
 
 export interface SubElementSelectionProps {
     characterElements: Element[];
