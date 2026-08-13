@@ -26,7 +26,8 @@ export const AttackSelection: React.FC<AttackSelectionProps> = ({ character, sel
 
     return (
         <div className="p-4">
-            <h3 className="text-lg font-bold mb-2">Select up to 8 attacks</h3>
+            <h3 className="text-lg font-bold">Select up to 8 attacks</h3>
+            <p className="text-sm text-gray-500 mb-2">Amount of attacks available: {abilities.length}</p>
             <div className="flex flex-wrap gap-2">
                 {abilities.map((ability) => (
                     <label

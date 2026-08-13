@@ -3,6 +3,7 @@ import type { Attack } from "../models/attack";
 import type { SubElement } from "../models/sub-element";
 import { SUB_ELEMENTS } from "../models/sub-element-attacks";
 import { CREATION_SHAPES, CONTROL_ATTACKS, INFUSION_MOVES } from "../models/shapes";
+import { AFFINITY_ABILITIES, type Affinity } from "../models/affinity";
 
 export type Ability = {
     name: string;
@@ -21,9 +22,15 @@ export function generateAbilities(player: Character): Ability[] {
     // Use resolver to expand selected sub-elements into attack sub-elements
     const attackSubElements = resolveAttackSubElements(player);
 
+    const selectedAffinities = player.affinities || [];
+
     for (const sub of attackSubElements) {
-        for (const affinity of player.affinities || []) {
-            const baseAttacks = getBaseAttacksForAffinity(affinity);
+        for (const affinity of selectedAffinities) {
+            const baseAttacks = getBaseAttacksForAffinity(
+                affinity,
+                player.elements?.length ?? 0,
+                selectedAffinities
+            );
 
             for (const base of baseAttacks) {
                 if (
@@ -46,21 +53,65 @@ export function generateAbilities(player: Character): Ability[] {
     return limitAbilities(abilities, player);
 }
 
-function getBaseAttacksForAffinity(affinity: string): Attack[] {
+function getMaxShapesForElementCount(elementCount: number): number {
+    // Scale down the number of available shapes based on element count
+    // 1 element: 100%, 2 elements: 66%, 3 elements: 33%
+    if (elementCount <= 1)
+        return 100;
+    if (elementCount === 2)
+        return 66;
+    return 33;
+}
+
+function getAffinitySelectionScale(selectedAffinities: Affinity[]): number {
+    if (selectedAffinities.length <= 1) return 1;
+    if (selectedAffinities.length === 2) return 0.66;
+    return 0.33;
+}
+
+function getAffinityAbilityDensity(affinity: Affinity): number {
+    return AFFINITY_ABILITIES.reduce((total, category) => {
+        const parents = Array.isArray(category.parent) ? category.parent : [category.parent];
+        return total + (parents.includes(affinity) ? 1 : 0);
+    }, 0);
+}
+
+function getBaseAttacksForAffinity(
+    affinity: Affinity,
+    elementCount: number = 1,
+    selectedAffinities: Affinity[] = []
+): Attack[] {
+    let attacks: Attack[] = [];
+
     switch (affinity) {
         case "Creation":
-            return CREATION_SHAPES;
+            attacks = CREATION_SHAPES;
+            break;
         case "Control":
-            return CONTROL_ATTACKS;
+            attacks = CONTROL_ATTACKS;
+            break;
         case "Infusion":
-            return INFUSION_MOVES;
+            attacks = INFUSION_MOVES;
+            break;
         case "Summon":
-            return CREATION_SHAPES.filter(a =>
+            attacks = CREATION_SHAPES.filter(a =>
                 ["Creature", "Golem"].includes(a.name)
             );
+            break;
         default:
             return [];
     }
+
+    const elementRatio = getMaxShapesForElementCount(elementCount) / 100;
+    const selectionRatio = getAffinitySelectionScale(selectedAffinities);
+    const densityModifier = Math.max(0.5, 1 - (getAffinityAbilityDensity(affinity) - 1) * 0.1);
+    const effectivePercent = Math.min(
+        100,
+        Math.max(20, Math.round(elementRatio * selectionRatio * densityModifier * 100))
+    );
+    const maxAttacks = Math.max(1, Math.ceil((attacks.length * effectivePercent) / 100));
+
+    return attacks.slice(0, maxAttacks);
 }
 
 function applyModifiers(base: Attack, sub: SubElement): Attack {
