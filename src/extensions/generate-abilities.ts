@@ -23,7 +23,7 @@ export function generateAbilities(player: Character): Ability[] {
 
     for (const sub of attackSubElements) {
         for (const affinity of player.affinities || []) {
-            const baseAttacks = getBaseAttacksForAffinity(affinity);
+            const baseAttacks = getBaseAttacksForAffinity(affinity, player.elements?.length ?? 0);
 
             for (const base of baseAttacks) {
                 if (
@@ -46,21 +46,40 @@ export function generateAbilities(player: Character): Ability[] {
     return limitAbilities(abilities, player);
 }
 
-function getBaseAttacksForAffinity(affinity: string): Attack[] {
+function getMaxShapesForElementCount(elementCount: number): number {
+    // Scale down the number of available shapes based on element count
+    // 1 element: 100%, 2 elements: 66%, 3 elements: 33%
+    if (elementCount <= 1) return 100;
+    if (elementCount === 2) return 66;
+    return 33;
+}
+
+function getBaseAttacksForAffinity(affinity: string, elementCount: number = 1): Attack[] {
+    let attacks: Attack[] = [];
+    
     switch (affinity) {
         case "Creation":
-            return CREATION_SHAPES;
+            attacks = CREATION_SHAPES;
+            break;
         case "Control":
-            return CONTROL_ATTACKS;
+            attacks = CONTROL_ATTACKS;
+            break;
         case "Infusion":
-            return INFUSION_MOVES;
+            attacks = INFUSION_MOVES;
+            break;
         case "Summon":
-            return CREATION_SHAPES.filter(a =>
+            attacks = CREATION_SHAPES.filter(a =>
                 ["Creature", "Golem"].includes(a.name)
             );
+            break;
         default:
             return [];
     }
+
+    // Limit attacks based on element count
+    const maxPercent = getMaxShapesForElementCount(elementCount);
+    const maxAttacks = Math.max(1, Math.ceil((attacks.length * maxPercent) / 100));
+    return attacks.slice(0, maxAttacks);
 }
 
 function applyModifiers(base: Attack, sub: SubElement): Attack {
