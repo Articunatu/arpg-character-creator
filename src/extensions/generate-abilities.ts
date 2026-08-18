@@ -33,13 +33,14 @@ export function generateAbilities(player: Character): Ability[] {
             );
 
             for (const base of baseAttacks) {
-                if (
-                    affinity === "Infusion" &&
-                    player.fightStyles?.length &&
-                    !player.fightStyles.some(fs =>
+                if (affinity === "Infusion") {
+                    const hasSelectedFightStyle = player.fightStyles?.length > 0;
+                    const matchesSelectedFightStyle = player.fightStyles?.some(fs =>
                         base.name.toLowerCase().includes(fs.toLowerCase())
-                    )
-                ) continue;
+                    );
+
+                    if (!hasSelectedFightStyle || !matchesSelectedFightStyle) continue;
+                }
 
                 const ability = buildAbility(sub, base, player);
 
@@ -102,14 +103,10 @@ function getBaseAttacksForAffinity(
             return [];
     }
 
-    const elementRatio = getMaxShapesForElementCount(elementCount) / 100;
-    const selectionRatio = getAffinitySelectionScale(selectedAffinities);
-    const densityModifier = Math.max(0.5, 1 - (getAffinityAbilityDensity(affinity) - 1) * 0.1);
-    const effectivePercent = Math.min(
-        100,
-        Math.max(20, Math.round(elementRatio * selectionRatio * densityModifier * 100))
-    );
-    const maxAttacks = Math.max(1, Math.ceil((attacks.length * effectivePercent) / 100));
+    const elementPenalty = Math.min(0.4, Math.max(0, (elementCount - 1) * 0.2));
+    const affinityPenalty = Math.min(0.4, Math.max(0, (selectedAffinities.length - 1) * 0.15));
+    const retainedRatio = Math.max(0.35, 1 - elementPenalty - affinityPenalty);
+    const maxAttacks = Math.max(1, Math.ceil(attacks.length * retainedRatio));
 
     return attacks.slice(0, maxAttacks);
 }
