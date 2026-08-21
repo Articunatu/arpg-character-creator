@@ -38,15 +38,24 @@ export const ClassSelection: React.FC<ClassSelectionProps> = ({ value, onChange 
                 {STAT_NAMES.map(({ key, label }) => (
                 <div key={key} className="flex items-center gap-4">
                     <label className="w-32 font-medium">{label}</label>
-                        <input
-                            type="number"
-                            min={1}
-                            max={5}
-                            value={value[key]}
-                            onChange={e => handleStatChange(key, Math.max(1, Math.min(5, Number(e.target.value))))}
-                            onFocus={e => e.target.select()}
-                            className="input input-bordered w-20"
-                        />
+                    <details className="dropdown dropdown-end">
+                        <summary className="btn btn-outline w-20 justify-between">
+                            {value[key]}
+                        </summary>
+                        <ul className="menu dropdown-content bg-base-100 rounded-box z-[1] w-20 p-2 shadow-sm">
+                            {[5, 4, 3, 2, 1].map(option => (
+                                <li key={option}>
+                                    <button
+                                        type="button"
+                                        className={value[key] === option ? "active" : ""}
+                                        onClick={() => handleStatChange(key, option)}
+                                    >
+                                        {option}
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    </details>
                 </div>
                 ))}
             </div>

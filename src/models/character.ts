@@ -23,6 +23,7 @@ export interface Character {
     fightStyles: FightStyle[];
     learnableAttacks: Attack[];
     possibleSpecialities: Speciality[];
+    elementAffinities: 
     associatedEquipment: Equipment | undefined;
     specialization: Speciality;
     summons: Summon[];
