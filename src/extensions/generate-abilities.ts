@@ -28,7 +28,7 @@ export function generateAbilities(player: Character): Ability[] {
         for (const affinity of selectedAffinities) {
             const baseAttacks = getBaseAttacksForAffinity(
                 affinity,
-                player.elements?.length ?? 0,
+                player.subElements.length,
                 selectedAffinities
             );
 
@@ -54,14 +54,46 @@ export function generateAbilities(player: Character): Ability[] {
     return limitAbilities(abilities, player);
 }
 
-function getMaxShapesForElementCount(elementCount: number): number {
-    // Scale down the number of available shapes based on element count
-    // 1 element: 100%, 2 elements: 66%, 3 elements: 33%
-    if (elementCount <= 1)
-        return 100;
-    if (elementCount === 2)
-        return 66;
-    return 33;
+function setBalanceCountersOfCharacterSubElements(player: Character): void{
+    if (player.subElements.length == 1 || player.affinities.length == 1){
+        for (const sub of player.subElements) {
+            sub.balanceModifier = 33;
+        }
+        return;
+    }
+    // let specIncreaser = 1;
+    // let specDecreaser = 1;
+    const elementSpec = player.subElements.find(s => s.name === player.specialization.name);
+    const affinitySpec = player.affinities.find(a => a === player.specialization.name);
+    if (player.subElements.length == 2 && player.affinities.length == 2) {
+        if (!elementSpec && !affinitySpec) { 
+            for (const sub of player.subElements){
+                sub.balanceModifier = 25;
+            }
+            return;
+        }
+        if (elementSpec) {
+            for (const sub of player.subElements){
+                if (sub.name === elementSpec.name) {
+                    sub.balanceModifier = 33;
+                    continue;
+                } 
+                sub.balanceModifier = 16;
+            }
+        }
+        if (affinitySpec) {
+            for (const aff of player.affinities){
+                if (aff === affinitySpec) {
+                    for (const sub of player.subElements){
+                        sub.balanceModifier = 33;
+                    } 
+                }
+                for (const sub of player.subElements){
+                    sub.balanceModifier = 16;
+                }
+            }
+        }
+    }
 }
 
 function getAffinitySelectionScale(selectedAffinities: Affinity[]): number {
@@ -104,7 +136,7 @@ function getBaseAttacksForAffinity(
     }
 
     const elementPenalty = Math.min(0.4, Math.max(0, (elementCount - 1) * 0.2));
-    const affinityPenalty = Math.min(0.4, Math.max(0, (selectedAffinities.length - 1) * 0.15));
+    const affinityPenalty = Math.min(0.4, Math.max(0, (selectedAffinities.length - 1) * .33));
     const retainedRatio = Math.max(0.35, 1 - elementPenalty - affinityPenalty);
     const maxAttacks = Math.max(1, Math.ceil(attacks.length * retainedRatio));
 

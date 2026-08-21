@@ -5,6 +5,11 @@ export type Affinity =
     | "Infusion"
     | "Summon";
 
+export interface AffinityElement {
+    name: Affinity;
+    subElements: string[];
+}
+
 export const AFFINITIES: Affinity[] = [
     "Control",
     "Creation",

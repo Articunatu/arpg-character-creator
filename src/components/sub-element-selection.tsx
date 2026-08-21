@@ -9,7 +9,6 @@ interface SubElementSelectionProps {
     onChange?: (elements: string[]) => void;
 }
 
-
 export const SubElementSelection: React.FC<SubElementSelectionProps> = ({ characterElements, selectedSubElements: selectedSubElementsProp = [], onChange }) => {
     const [subElements, setSubElements] = useState<string[]>(selectedSubElementsProp);
 
