@@ -23,11 +23,11 @@ export interface Character {
     fightStyles: FightStyle[];
     learnableAttacks: Attack[];
     possibleSpecialities: Speciality[];
-    elementAffinities: 
+    elementAffinities?: Map<SubElement | string, Affinity>;
     associatedEquipment: Equipment | undefined;
-    specialization: Speciality;
+    specialization?: Speciality | string | null;
     summons: Summon[];
-    subElements: SubElement[];
+    subElements: Array<SubElement | string>;
     transformation: Transformation | null;
     //skins: Skin[];
 }

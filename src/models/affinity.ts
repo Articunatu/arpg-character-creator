@@ -7,7 +7,7 @@ export type Affinity =
 
 export interface AffinityElement {
     name: Affinity;
-    subElements: string[];
+    //subElements: string[];
 }
 
 export const AFFINITIES: Affinity[] = [

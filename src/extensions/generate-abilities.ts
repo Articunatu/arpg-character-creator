@@ -16,6 +16,7 @@ export type Ability = {
 };
 
 export function generateAbilities(player: Character): Ability[] {
+    setBalanceCountersOfCharacterSubElements(player);
 
     const abilities: Ability[] = [];
 
@@ -54,46 +55,108 @@ export function generateAbilities(player: Character): Ability[] {
     return limitAbilities(abilities, player);
 }
 
-function setBalanceCountersOfCharacterSubElements(player: Character): void{
-    if (player.subElements.length == 1 || player.affinities.length == 1){
-        for (const sub of player.subElements) {
-            sub.balanceModifier = 33;
+function setBalanceCountersOfCharacterSubElements(player: Character): void {
+    const selectedSubElements = player.subElements ?? [];
+    const selectedAffinities = player.affinities ?? [];
+    const specializationName = getSpecializationName(player.specialization);
+
+    const matchesAffinitySpecialization = (sub: SubElement): boolean => {
+        if (!specializationName) return false;
+        const affinityForSub = player.elementAffinities?.get(sub) ?? player.elementAffinities?.get(sub.id) ?? null;
+        return affinityForSub === specializationName;
+    };
+
+    const matchesSubElementSpecialization = (sub: SubElement): boolean => {
+        if (!specializationName) return false;
+        return sub.id === specializationName || sub.name === specializationName;
+    };
+
+    const assignMixedCaseValues = (sub: SubElement, specializedAffinityValue: number, specializedSubValue: number, defaultAffinityValue: number, defaultSubValue: number) => {
+        const affinityMatch = matchesAffinitySpecialization(sub);
+        const subElementMatch = matchesSubElementSpecialization(sub);
+
+        if (affinityMatch && !subElementMatch) {
+            sub.balanceModifier = specializedAffinityValue;
+            return;
+        }
+
+        if (subElementMatch && !affinityMatch) {
+            sub.balanceModifier = specializedSubValue;
+            return;
+        }
+
+        if (affinityMatch && subElementMatch) {
+            sub.balanceModifier = specializedSubValue;
+            return;
+        }
+
+        sub.balanceModifier = defaultAffinityValue;
+    };
+
+    if (selectedSubElements.length <= 1 || selectedAffinities.length <= 1) {
+        for (const entry of selectedSubElements) {
+            const sub = resolveSubElement(entry);
+            if (sub) sub.balanceModifier = 33;
         }
         return;
     }
-    // let specIncreaser = 1;
-    // let specDecreaser = 1;
-    const elementSpec = player.subElements.find(s => s.name === player.specialization.name);
-    const affinitySpec = player.affinities.find(a => a === player.specialization.name);
-    if (player.subElements.length == 2 && player.affinities.length == 2) {
-        if (!elementSpec && !affinitySpec) { 
-            for (const sub of player.subElements){
-                sub.balanceModifier = 25;
-            }
-            return;
+
+    if (selectedSubElements.length === 2 && selectedAffinities.length === 2) {
+        for (const entry of selectedSubElements) {
+            const sub = resolveSubElement(entry);
+            if (!sub) continue;
+
+            const affinityForSub = player.elementAffinities?.get(sub) ?? player.elementAffinities?.get(sub.id) ?? null;
+            const isSpecializedPair = Boolean(specializationName) && affinityForSub === specializationName;
+            sub.balanceModifier = isSpecializedPair ? 33 : 16;
         }
-        if (elementSpec) {
-            for (const sub of player.subElements){
-                if (sub.name === elementSpec.name) {
-                    sub.balanceModifier = 33;
-                    continue;
-                } 
-                sub.balanceModifier = 16;
-            }
-        }
-        if (affinitySpec) {
-            for (const aff of player.affinities){
-                if (aff === affinitySpec) {
-                    for (const sub of player.subElements){
-                        sub.balanceModifier = 33;
-                    } 
-                }
-                for (const sub of player.subElements){
-                    sub.balanceModifier = 16;
-                }
-            }
-        }
+        return;
     }
+
+    if (selectedSubElements.length === 2 && selectedAffinities.length >= 3) {
+        for (const entry of selectedSubElements) {
+            const sub = resolveSubElement(entry);
+            if (!sub) continue;
+
+            assignMixedCaseValues(sub, 20, 25, 13, 12);
+        }
+        return;
+    }
+
+    if (selectedSubElements.length >= 3 && selectedAffinities.length === 2) {
+        for (const entry of selectedSubElements) {
+            const sub = resolveSubElement(entry);
+            if (!sub) continue;
+
+            assignMixedCaseValues(sub, 20, 25, 13, 12);
+        }
+        return;
+    }
+
+    if (selectedSubElements.length >= 3 && selectedAffinities.length >= 3) {
+        for (const entry of selectedSubElements) {
+            const sub = resolveSubElement(entry);
+            if (!sub) continue;
+
+            assignMixedCaseValues(sub, 20, 25, 13, 12);
+        }
+        return;
+    }
+
+    for (const entry of selectedSubElements) {
+        const sub = resolveSubElement(entry);
+        if (!sub) continue;
+
+        assignMixedCaseValues(sub, 20, 25, 13, 12);
+    }
+}
+
+function resolveSubElement(entry: SubElement | string): SubElement | undefined {
+    if (typeof entry === "string") {
+        return SUB_ELEMENTS.find(se => se.id === entry);
+    }
+
+    return entry;
 }
 
 function getAffinitySelectionScale(selectedAffinities: Affinity[]): number {
@@ -201,9 +264,10 @@ function buildAbility(sub: SubElement, base: Attack, player: Character): Ability
     const derived = computeDerived(stats);
     let cost = computeCost(stats.cost, sub, stats);
 
+    const specializationName = getSpecializationName(player.specialization);
     if (
-        player.specialization === sub.id ||
-        player.specialization === base.name
+        specializationName === sub.id ||
+        specializationName === base.name
     ) {
         stats.damage += 2;
         cost = Math.max(0, cost - 1);
@@ -243,6 +307,12 @@ function powerScore(a: Ability) {
     );
 }
 
+function getSpecializationName(specialization: Character["specialization"]): string {
+    if (typeof specialization === "string") return specialization;
+    if (!specialization || typeof specialization !== "object") return "";
+    return typeof specialization.name === "string" ? specialization.name : "";
+}
+
 // Helper to find an attack sub-element by id
 export function findSubElementById(id: string): SubElement | undefined {
     return SUB_ELEMENTS.find(se => se.id === id);
@@ -251,13 +321,14 @@ export function findSubElementById(id: string): SubElement | undefined {
 // Expands player-selected sub-elements into attack sub-elements (no duplicates)
 function resolveAttackSubElements(player: Character): SubElement[] {
     const result: SubElement[] = [];
-    const visited = new Set();
+    const visited = new Set<string>();
 
-    function add(id: string) {
+    function add(entry: SubElement | string) {
+        const id = typeof entry === "string" ? entry : entry.id;
         if (visited.has(id)) return;
         visited.add(id);
 
-        const sub = SUB_ELEMENTS.find(se => se.id === id);
+        const sub = resolveSubElement(entry);
         if (!sub) return;
 
         result.push(sub);
@@ -269,8 +340,8 @@ function resolveAttackSubElements(player: Character): SubElement[] {
         }
     }
 
-    for (const id of player.subElements || []) {
-        add(id);
+    for (const entry of player.subElements || []) {
+        add(entry);
     }
 
     return result;

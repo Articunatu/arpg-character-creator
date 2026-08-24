@@ -28,5 +28,5 @@ export type SubElement = {
     // NEW 👇
     selectable?: boolean;     // can player pick it?
     derivesInto?: string[];   // expands into other sub-elements
-    balanceModifier: number;
+    balanceModifier?: number;
 };
