@@ -1,7 +1,7 @@
 import React from "react";
 import type { Transformation } from "../models/transformation";
 import type { Character } from "../models/character";
-import { Summon } from "../models/summon";
+import { SUMMON } from "../models/summon";
 import { FIGHT_STYLES, type FightStyle } from "../models/fight-style";
 import { SUB_ELEMENTS } from "../models/sub-element-attacks";
 
@@ -17,18 +17,20 @@ export const TransformationSelection: React.FC<TransformationSelectionProps> = (
       "Aura", "Cloak",  "Item", "Weapon", "Animal", "Golem", "Area", "Suit", "Armor", "Giant"
     ];  
 
-    // availableTransformations = availableTransformations.sort((t1, t2) => t1.localeCompare(t2));
+    const specializationName = typeof character.specialization === "string"
+      ? character.specialization
+      : character.specialization?.name ?? "";
 
-    const summonValues = Object.values(Summon).slice(0, -2);
-    if (!summonValues.includes(character.specialization)) {
+    const summonValues = Object.values(SUMMON) as string[];
+    if (!summonValues.includes(specializationName)) {
       availableTransformations = availableTransformations.filter(t => t !== "Animal");
     }
 
-    if (character.elements.length !== 1 || !SUB_ELEMENTS.map(s => s.name).includes(character.specialization)) {
+    if (character.elements.length !== 1 || !SUB_ELEMENTS.map(s => s.name).includes(specializationName)) {
       availableTransformations = availableTransformations.filter(t => t !== "Golem" && t !== "Area");
     }
 
-    if (!FIGHT_STYLES.includes(character.specialization as FightStyle)) {
+    if (!FIGHT_STYLES.includes(specializationName as FightStyle)) {
       availableTransformations = availableTransformations.filter(t => t !== "Weapon");
     }
 

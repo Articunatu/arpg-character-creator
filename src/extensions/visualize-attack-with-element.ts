@@ -1,5 +1,5 @@
-import { Attack } from "../models/attack";
-import { SubElement } from "../models/elements";
+import type { Attack } from "../models/attack";
+import type { SubElement } from "../models/sub-element";
 
 export function visualizeAttackWithElement(base: Attack, sub: SubElement): string {
         const mods = sub.modifiers || {};

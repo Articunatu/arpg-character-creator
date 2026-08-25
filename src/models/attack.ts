@@ -1,6 +1,6 @@
-import { Affinity } from "./affinity";
-import { SubElement } from "./elements";
-import { Weapon } from "./weapon";
+import type { Affinity } from "./affinity";
+import type { SubElement } from "./sub-element";
+import type { Weapon } from "./weapon";
 
 export interface Attack {
     name: string;

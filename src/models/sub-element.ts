@@ -1,5 +1,6 @@
 import type { Element } from "./elements";
 import type { SpecialBehavior } from "./special-behavior";
+import type { Affinity } from "./affinity";
 
 export type SubElement = {
     id: string;
@@ -29,4 +30,5 @@ export type SubElement = {
     selectable?: boolean;     // can player pick it?
     derivesInto?: string[];   // expands into other sub-elements
     balanceModifier?: number;
+    balanceModifiers?: Partial<Record<Affinity, number>>;
 };

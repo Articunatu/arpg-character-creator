@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Summon } from "../models/summon";
+import type { Summon } from "../models/summon";
 import { SUMMONS } from "../models/summons";
 
 interface SummonSelectionProps {

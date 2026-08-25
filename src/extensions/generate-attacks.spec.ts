@@ -1,5 +1,4 @@
-/// <reference types="jest" />
-
+import { describe, expect, it } from "vitest";
 import { generateAttacks } from "./generate-attacks";
 
 describe("generateAttacks", () => {
@@ -7,13 +6,15 @@ describe("generateAttacks", () => {
     const elements = arrangeElements();
     const attacks = arrangeAttacks();
 
-    const result = generateAttacks();
+    const result = generateAttacks(elements as any);
 
     expect(result.length).toBe(6); // 3 elements x 2 attacks
     for (const attack of result) {
       expect(attack.element).toBeDefined();
-      expect(["wood", "flames", "water"]).toContain(attack.element.id);
+      expect(["wood", "flames", "water"]).toContain(attack.element?.id);
     }
+
+    expect(attacks.length).toBe(2);
   });
 });
 

@@ -27,6 +27,26 @@ export const AttackSelection: React.FC<AttackSelectionProps> = ({ character, sel
     return (
         <div className="p-4">
             <h3 className="text-lg font-bold mb-2">Select up to 8 attacks</h3>
+            {character.subElements.map((subElement) => {
+                const subElementId = typeof subElement === "string" ? subElement : subElement.id;
+                const subElementLabel = typeof subElement === "string" ? subElement : subElement.name;
+
+                return (
+                    <span key={subElementId} className="mb-2 me-2">
+                        <strong>{subElementLabel.charAt(0).toUpperCase() + subElementLabel.slice(1)}:</strong> {abilities.filter(a => a.subElement.id === subElementId).length}
+                    </span>
+                );
+            })}
+            {character.affinities.map((affinity) => {
+                const affinityId = affinity;
+                const affinityLabel = affinity;
+
+                return (
+                    <span key={affinityId} className="mb-2 me-2">
+                        <strong>{affinityLabel.charAt(0).toUpperCase() + affinityLabel.slice(1)}:</strong> {abilities.filter(a => a.affinity === affinityId).length}
+                    </span>
+                );
+            })}
             <div className="flex flex-wrap gap-2">
                 {abilities.map((ability) => (
                     <label

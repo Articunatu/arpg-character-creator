@@ -1,5 +1,5 @@
-import { StatusEffect } from "./status-effect";
-import { SpecialBehavior } from "./special-behavior";
+import type { StatusEffect } from "./status-effect";
+import type { SpecialBehavior } from "./special-behavior";
 
 export interface SynergyResult {
     name: string;

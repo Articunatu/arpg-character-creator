@@ -172,13 +172,13 @@ export function CharacterCreator() {
           {[
             ...((character.subElements ?? []).map(id => {
               const se = SUB_ELEMENTS.find(s => s.id === id);
-              return { type: 'SubElement', value: se ? se.name : id };
+              return { id: `sub-${id}`, type: 'SubElement', value: se ? se.name : String(id) };
             })),
-            ...character.affinities.map(a => ({ type: 'Affinity', value: a })),
-            ...character.fightStyles.map(f => ({ type: 'Fight Style', value: f })),
-            ...character.summons.map(s => ({ type: 'Summon', value: s.toString() })),
+            ...character.affinities.map(a => ({ id: `affinity-${a}`, type: 'Affinity', value: a })),
+            ...character.fightStyles.map(f => ({ id: `fight-${f}`, type: 'Fight Style', value: f })),
+            ...character.summons.map(s => ({ id: `summon-${String(s)}`, type: 'Summon', value: String(s) })),
           ].map(option => (
-            <label key={option.type + '-' + option.value} className="flex items-center gap-1 cursor-pointer px-2 py-1 rounded border border-base-300 bg-base-100 hover:bg-base-200 transition">
+            <label key={option.id} className="flex items-center gap-1 cursor-pointer px-2 py-1 rounded border border-base-300 bg-base-100 hover:bg-base-200 transition">
               <input
                 type="radio"
                 name="singleSelection"
