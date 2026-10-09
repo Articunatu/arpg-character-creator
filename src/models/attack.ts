@@ -22,6 +22,7 @@ export interface Attack {
     statUsage?: StatUsage[];
     affinity?: Affinity;
     element?: SubElement;
+    isAimable?: boolean | null;
 }
 
 export type AttackStat =
