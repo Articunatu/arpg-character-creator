@@ -18,42 +18,43 @@ import { SUB_ELEMENTS } from "../models/sub-element-attacks";
 
 import { AttackSelection } from "./attack-selection";
 import type { Ability } from "../extensions/generate-abilities";
+import { CharacterAppearance } from "./appearance-selection";
 
-// type Option = {
-//   id: string;
-//   label: string;
-//   src: string;
-// };
+type Option = {
+  id: string;
+  label: string;
+  src: string;
+};
 
-// const faceOptions: Option[] = [
-//   { id: 'face-1', label: 'Face 1', src: new URL('../assets/character/face-1.svg', import.meta.url).toString() },
-//   { id: 'face-2', label: 'Face 2', src: new URL('../assets/character/face-2.svg', import.meta.url).toString() },
-//   { id: 'face-3', label: 'Face 3', src: new URL('../assets/character/face-3.svg', import.meta.url).toString() },
-// ];
+const faceOptions: Option[] = [
+  { id: 'face-1', label: 'Face 1', src: new URL('../assets/character/face-1.svg', import.meta.url).toString() },
+  { id: 'face-2', label: 'Face 2', src: new URL('../assets/character/face-2.svg', import.meta.url).toString() },
+  { id: 'face-3', label: 'Face 3', src: new URL('../assets/character/face-3.svg', import.meta.url).toString() },
+];
 
-// const eyeOptions: Option[] = [
-//   { id: 'eyes-1', label: 'Eyes 1', src: new URL('../assets/character/eyes-1.svg', import.meta.url).toString() },
-//   { id: 'eyes-2', label: 'Eyes 2', src: new URL('../assets/character/eyes-2.svg', import.meta.url).toString() },
-//   { id: 'eyes-3', label: 'Eyes 3', src: new URL('../assets/character/eyes-3.svg', import.meta.url).toString() },
-// ];
+const eyeOptions: Option[] = [
+  { id: 'eyes-1', label: 'Eyes 1', src: new URL('../assets/character/eyes-1.svg', import.meta.url).toString() },
+  { id: 'eyes-2', label: 'Eyes 2', src: new URL('../assets/character/eyes-2.svg', import.meta.url).toString() },
+  { id: 'eyes-3', label: 'Eyes 3', src: new URL('../assets/character/eyes-3.svg', import.meta.url).toString() },
+];
 
-// const eyeBrowOptions: Option[] = [
-//   { id: 'eyebrow-1', label: 'Eyebrow 1', src: new URL('../assets/character/eyebrow-1.svg', import.meta.url).toString() },
-//   { id: 'eyebrow-2', label: 'Eyebrow 2', src: new URL('../assets/character/eyebrow-2.svg', import.meta.url).toString() },
-//   { id: 'eyebrow-3', label: 'Eyebrow 3', src: new URL('../assets/character/eyebrow-3.svg', import.meta.url).toString() },
-// ];
+const eyeBrowOptions: Option[] = [
+  { id: 'eyebrow-1', label: 'Eyebrow 1', src: new URL('../assets/character/eyebrow-1.svg', import.meta.url).toString() },
+  { id: 'eyebrow-2', label: 'Eyebrow 2', src: new URL('../assets/character/eyebrow-2.svg', import.meta.url).toString() },
+  { id: 'eyebrow-3', label: 'Eyebrow 3', src: new URL('../assets/character/eyebrow-3.svg', import.meta.url).toString() },
+];
 
-// const noseOptions: Option[] = [
-//   { id: 'nose-1', label: 'Nose 1', src: new URL('../assets/character/nose-1.svg', import.meta.url).toString() },
-//   { id: 'nose-2', label: 'Nose 2', src: new URL('../assets/character/nose-2.svg', import.meta.url).toString() },
-//   { id: 'nose-3', label: 'Nose 3', src: new URL('../assets/character/nose-3.svg', import.meta.url).toString() },
-// ];
+const noseOptions: Option[] = [
+  { id: 'nose-1', label: 'Nose 1', src: new URL('../assets/character/nose-1.svg', import.meta.url).toString() },
+  { id: 'nose-2', label: 'Nose 2', src: new URL('../assets/character/nose-2.svg', import.meta.url).toString() },
+  { id: 'nose-3', label: 'Nose 3', src: new URL('../assets/character/nose-3.svg', import.meta.url).toString() },
+];
 
-// const hairOptions: Option[] = [
-//   { id: 'hair-1', label: 'Hair 1', src: new URL('../assets/character/hair-1.svg', import.meta.url).toString() },
-//   { id: 'hair-2', label: 'Hair 2', src: new URL('../assets/character/hair-2.svg', import.meta.url).toString() },
-//   { id: 'hair-3', label: 'Hair 3', src: new URL('../assets/character/hair-3.svg', import.meta.url).toString() },
-// ];
+const hairOptions: Option[] = [
+  { id: 'hair-1', label: 'Hair 1', src: new URL('../assets/character/hair-1.svg', import.meta.url).toString() },
+  { id: 'hair-2', label: 'Hair 2', src: new URL('../assets/character/hair-2.svg', import.meta.url).toString() },
+  { id: 'hair-3', label: 'Hair 3', src: new URL('../assets/character/hair-3.svg', import.meta.url).toString() },
+];
 
 
 export function CharacterCreator() {
@@ -61,9 +62,9 @@ export function CharacterCreator() {
   const [selectedAttacks, setSelectedAttacks] = useState<Ability[]>([]);
   const [selectedSingle, setSelectedSingle] = useState<string>("");
   const [confirmed, setConfirmed] = useState(false);
-  // const [faceId, setFaceId] = useState(faceOptions[0].id);
-  // const [eyesId, setEyesId] = useState(eyeOptions[0].id);
-  // const [hairId, setHairId] = useState(hairOptions[0].id);
+  const [faceId, setFaceId] = useState(faceOptions[0].id);
+  const [eyesId, setEyesId] = useState(eyeOptions[0].id);
+  const [hairId, setHairId] = useState(hairOptions[0].id);
   const [selectedElements, setSelectedElements] = useState<Element[]>([]);
   const [selectedAffinities, setSelectedAffinities] = useState<Affinity[]>([]);
   const [selectedFightStyles, setSelectedFightStyles] = useState<FightStyle[]>([]);
@@ -114,7 +115,7 @@ export function CharacterCreator() {
       <div className="card-body flex flex-col items-center gap-6">
         <h2 className="card-title text-2xl font-bold mb-2">Character Creator</h2>
         {/* Uncomment if you want appearance selection */}
-        {/* <CharacterAppearance
+        <CharacterAppearance
           faceId={faceId}
           eyesId={eyesId}
           hairId={hairId}
@@ -124,7 +125,7 @@ export function CharacterCreator() {
           faceOptions={faceOptions}
           eyeOptions={eyeOptions}
           hairOptions={hairOptions}
-        /> */}
+        />
 
         <section className="w-full">
           <ElementSelection
