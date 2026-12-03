@@ -3,18 +3,18 @@ import { createSubElementSelection } from "./sub-element-selection";
 import { createAffinitySelection } from "./affinity-selection";
 import { createFightStyleSelection } from "./fight-style-selection";
 import { createSummonSelection } from "./summon-selection";
-import { createClassSelection } from "./class-selection";
-import { createTransformationSelection } from "./transformation-selection";
+import { createClassSelection, getClassValidationError } from "./class-selection";
+import { createTransformationSelection, getAvailableTransformations } from "./transformation-selection";
 import { createAttackSelection } from "./attack-selection";
 import { SUB_ELEMENTS } from "../models/sub-element-attacks";
 import type { Element } from "../models/elements";
-import type { Affinity } from "../models/affinity";
+import { summonContractLimit, type Affinity, type AffinityLevel } from "../models/affinity";
 import type { FightStyle } from "../models/fight-style";
 import type { Summon } from "../models/summon";
 import type { Transformation } from "../models/transformation";
 import type { ClassInput } from "../models/class-input";
 import type { Character } from "../models/character";
-import type { Ability } from "../extensions/generate-abilities";
+import { generateAbilities, type Ability } from "../extensions/generate-abilities";
 import { h, mount } from "../vanilla/dom";
 
 export function createCharacterCreator(): HTMLElement {
@@ -22,6 +22,7 @@ export function createCharacterCreator(): HTMLElement {
     let selectedElements: Element[] = [];
     let selectedSubElements: string[] = [];
     let selectedAffinities: Affinity[] = [];
+    let affinityLevels: Partial<Record<Affinity, AffinityLevel>> = {};
     let selectedFightStyles: FightStyle[] = [];
     let selectedSummons: Summon[] = [];
     let selectedSingle = "";
@@ -49,6 +50,7 @@ export function createCharacterCreator(): HTMLElement {
         agility: classStats.agility,
         elements: selectedElements,
         affinities: selectedAffinities,
+        affinityLevels,
         fightStyles: selectedFightStyles,
         learnableAttacks: [],
         possibleSpecialities: [],
@@ -61,6 +63,7 @@ export function createCharacterCreator(): HTMLElement {
 
     // --- Dynamic containers ---
     const subElementContainer = h("section", { class: "w-full" });
+    const summonSection = h("section", { class: "w-full" });
     const singleContainer = h("section", { class: "w-full" });
     const transformationContainer = h("section", { class: "w-full" });
     const attackContainer = h("section", { class: "w-full" });
@@ -93,6 +96,8 @@ export function createCharacterCreator(): HTMLElement {
             ...character.summons.map(s => ({ type: "Summon", value: s.toString() })),
         ];
 
+        if (!options.some(option => option.value === selectedSingle)) selectedSingle = "";
+
         const labels = options.map(option =>
             h("label", { class: "flex items-center gap-1 cursor-pointer px-2 py-1 rounded border border-base-300 bg-base-100 hover:bg-base-200 transition" },
                 h("input", {
@@ -118,6 +123,10 @@ export function createCharacterCreator(): HTMLElement {
 
     const renderTransformation = () => {
         const character = buildCharacter();
+        if (selectedTransformation && (!character.specialization ||
+            !getAvailableTransformations(character).includes(selectedTransformation))) {
+            selectedTransformation = null;
+        }
         if (character.specialization) {
             mount(transformationContainer, createTransformationSelection({
                 character,
@@ -133,20 +142,25 @@ export function createCharacterCreator(): HTMLElement {
         }
     };
 
+    const refreshSelectedAttacks = (abilities: Ability[]) => {
+        const byName = new Map(abilities.map(ability => [ability.name, ability]));
+        selectedAttacks = selectedAttacks.flatMap(attack => {
+            const current = byName.get(attack.name);
+            return current ? [current] : [];
+        });
+    };
+
     const renderAttack = () => {
-        const character = buildCharacter();
-        if (character.transformation) {
-            mount(attackContainer, createAttackSelection({
-                character,
-                selectedAttacks,
-                onChange: (attacks) => {
-                    selectedAttacks = attacks;
-                    renderJson();
-                },
-            }));
-        } else {
-            mount(attackContainer, null);
-        }
+        const abilities = generateAbilities(buildCharacter());
+        refreshSelectedAttacks(abilities);
+        mount(attackContainer, createAttackSelection({
+            abilities,
+            selectedAttacks,
+            onChange: (attacks) => {
+                selectedAttacks = attacks;
+                renderJson();
+            },
+        }));
     };
 
     const renderJson = () => {
@@ -173,6 +187,8 @@ export function createCharacterCreator(): HTMLElement {
             selectedElements,
             onChange: (elements) => {
                 selectedElements = elements;
+                selectedSubElements = selectedSubElements.filter(id =>
+                    SUB_ELEMENTS.some(sub => sub.id === id && elements.includes(sub.element)));
                 renderSubElement();
                 renderSingle();
                 renderTransformation();
@@ -185,8 +201,10 @@ export function createCharacterCreator(): HTMLElement {
     const affinitySection = h("section", { class: "w-full" },
         createAffinitySelection({
             selectedAffinities,
-            onChange: (affinities) => {
+            onChange: (affinities, levels) => {
                 selectedAffinities = affinities;
+                affinityLevels = levels;
+                renderSummons();
                 renderSingle();
                 renderTransformation();
                 renderAttack();
@@ -208,9 +226,12 @@ export function createCharacterCreator(): HTMLElement {
         }),
     );
 
-    const summonSection = h("section", { class: "w-full" },
-        createSummonSelection({
+    const renderSummons = () => {
+        const limit = summonContractLimit(selectedAffinities, affinityLevels);
+        selectedSummons = selectedSummons.slice(0, limit);
+        mount(summonSection, createSummonSelection({
             selectedSummons,
+            limit,
             onChange: (summons) => {
                 selectedSummons = summons;
                 renderSingle();
@@ -218,14 +239,15 @@ export function createCharacterCreator(): HTMLElement {
                 renderAttack();
                 renderJson();
             },
-        }),
-    );
+        }));
+    };
 
     const classSection = h("section", { class: "w-full" },
         createClassSelection({
             value: classStats,
             onChange: (value) => {
                 classStats = value;
+                if (getClassValidationError(classStats)) confirmed = false;
                 renderJson();
             },
         }),
@@ -235,6 +257,12 @@ export function createCharacterCreator(): HTMLElement {
         type: "button",
         class: "btn btn-primary btn-wide",
         onClick: () => {
+            const validationError = getClassValidationError(classStats);
+            if (validationError) {
+                alert(validationError);
+                return;
+            }
+            refreshSelectedAttacks(generateAbilities(buildCharacter()));
             alert(`Selected:\nElements: ${selectedElements.join(", ")}\nAffinities: ${selectedAffinities.join(", ")}\nFight Styles: ${selectedFightStyles.join(", ")}\nAttacks: ${selectedAttacks.map(a => a.name).join(", ")}`);
             confirmed = true;
             renderJson();
@@ -243,6 +271,7 @@ export function createCharacterCreator(): HTMLElement {
 
     // --- Initial render of dynamic sections ---
     renderSubElement();
+    renderSummons();
     renderSingle();
     renderTransformation();
     renderAttack();

@@ -4,10 +4,11 @@ import { h } from "../vanilla/dom";
 
 export interface SummonSelectionProps {
     selectedSummons?: Summon[];
+    limit?: number;
     onChange?: (summons: Summon[]) => void;
 }
 
-export function createSummonSelection({ selectedSummons = [], onChange }: SummonSelectionProps): HTMLElement {
+export function createSummonSelection({ selectedSummons = [], limit = 3, onChange }: SummonSelectionProps): HTMLElement {
     const summons = [...selectedSummons];
 
     const handleToggle = (summon: Summon) => {
@@ -15,7 +16,7 @@ export function createSummonSelection({ selectedSummons = [], onChange }: Summon
         if (idx >= 0) {
             summons.splice(idx, 1);
         } else {
-            if (summons.length >= 3) return;
+            if (summons.length >= limit) return;
             summons.push(summon);
         }
         onChange?.([...summons]);
@@ -31,7 +32,7 @@ export function createSummonSelection({ selectedSummons = [], onChange }: Summon
                     type: "checkbox",
                     class: "checkbox checkbox-sm mr-1",
                     checked: summons.includes(summon),
-                    disabled: !summons.includes(summon) && summons.length >= 3,
+                    disabled: !summons.includes(summon) && summons.length >= limit,
                     onChange: () => handleToggle(summon),
                 }),
                 h("span", { class: "text-sm", text: String(summon) }),
@@ -39,7 +40,8 @@ export function createSummonSelection({ selectedSummons = [], onChange }: Summon
         );
 
         container.replaceChildren(
-            h("h3", { class: "text-lg font-bold mb-2", text: "Select between 1 and 3 summons, or none at all" }),
+            h("h3", { class: "text-lg font-bold mb-2", text: limit === 0 ? "Select the Summon affinity to choose a contract" :
+                `Select up to ${limit} summon ${limit === 1 ? "contract" : "contracts"}` }),
             h("div", { class: "flex flex-wrap gap-2" }, ...options),
         );
     };
