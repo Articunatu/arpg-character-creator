@@ -3,14 +3,14 @@ import type { Ability } from "../extensions/generate-abilities";
 import { generateAbilities } from "../extensions/generate-abilities";
 import { h } from "../vanilla/dom";
 
-export interface AttackSelectionProps {
-    character: Character;
+export type AttackSelectionProps = ({ character: Character; abilities?: never } |
+    { abilities: Ability[]; character?: never }) & {
     selectedAttacks?: Ability[];
     onChange?: (attacks: Ability[]) => void;
-}
+};
 
-export function createAttackSelection({ character, selectedAttacks = [], onChange }: AttackSelectionProps): HTMLElement {
-    const abilities: Ability[] = generateAbilities(character);
+export function createAttackSelection({ character, abilities: generatedAbilities, selectedAttacks = [], onChange }: AttackSelectionProps): HTMLElement {
+    const abilities = generatedAbilities ?? generateAbilities(character);
     let selected: Ability[] = [...selectedAttacks];
 
     const handleToggle = (ability: Ability) => {

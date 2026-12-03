@@ -1,4 +1,5 @@
 import type { Character } from "../models/character";
+import { meetsAffinityLevel, summonContractLimit, type Affinity, type AffinityLevel } from "../models/affinity";
 import type { Attack } from "../models/attack";
 import type { SubElement } from "../models/sub-element";
 import { SUB_ELEMENTS } from "../models/sub-element-attacks";
@@ -23,7 +24,7 @@ export function generateAbilities(player: Character): Ability[] {
 
     for (const sub of attackSubElements) {
         for (const affinity of player.affinities || []) {
-            const baseAttacks = getBaseAttacksForAffinity(affinity);
+            const baseAttacks = getBaseAttacksForAffinity(affinity, player, sub);
 
             for (const base of baseAttacks) {
                 if (
@@ -46,20 +47,53 @@ export function generateAbilities(player: Character): Ability[] {
     return limitAbilities(abilities, player);
 }
 
-function getBaseAttacksForAffinity(affinity: string): Attack[] {
+function getBaseAttacksForAffinity(affinity: Affinity, player: Character, sub: SubElement): Attack[] {
+    const has = (required: Affinity, level: AffinityLevel) =>
+        meetsAffinityLevel(player.affinities, player.affinityLevels, required, level);
+    const complexShapes = ["Golem", "Creature"];
+
     switch (affinity) {
-        case "Creation":
-            return CREATION_SHAPES;
+        case "Creation": {
+            if (["body", "rubber"].includes(sub.id)) return [];
+
+            const burst = CONTROL_ATTACKS.find(attack => attack.name === "Burst");
+            const pure = burst && has("Creation", 1) ? [{ ...burst, name: "Pure Element" }] : [];
+            const shapes = has("Creation", 2)
+                ? CREATION_SHAPES.filter(attack =>
+                    !complexShapes.includes(attack.name) || has("Creation", 3))
+                : [];
+            const geometry = CREATION_SHAPES.find(attack => attack.name === "Geometry");
+            const spatial = geometry && has("Creation", 3) && sub.element !== "Space" &&
+                player.elements.includes("Space")
+                ? [{ ...geometry, name: "Spatial Creation" }]
+                : [];
+            return [...pure, ...shapes, ...spatial];
+        }
         case "Control":
-            return CONTROL_ATTACKS;
+            return CONTROL_ATTACKS.filter(attack => {
+                switch (attack.name) {
+                    case "Extension":
+                        return has("Control", 2) && (has("Creation", 2) || has("Infusion", 2));
+                    case "Shape":
+                        return has("Control", 3) ||
+                            (has("Control", 1) && (has("Creation", 1) || has("Infusion", 1)));
+                    case "Burst":
+                        return has("Control", 3);
+                    default:
+                        return has("Control", 1);
+                }
+            });
         case "Infusion":
             return INFUSION_MOVES;
-        case "Summon":
-            return CREATION_SHAPES.filter(a =>
-                ["Creature", "Golem"].includes(a.name)
-            );
-        default:
-            return [];
+        case "Summon": {
+            const creature = CREATION_SHAPES.find(attack => attack.name === "Creature");
+            if (!creature || !has("Summon", 2) ||
+                !player.affinities.some(other => other !== "Summon" && has(other, 1))) return [];
+
+            return player.summons
+                .slice(0, summonContractLimit(player.affinities, player.affinityLevels))
+                .map(summon => ({ ...creature, name: summon }));
+        }
     }
 }
 
@@ -122,7 +156,7 @@ function buildAbility(sub: SubElement, base: Attack, player: Character): Ability
     let cost = computeCost(stats.cost, sub, stats);
 
     if (
-        player.specialization === sub.id ||
+        (player.specialization === sub.id || player.specialization === sub.name) ||
         player.specialization === base.name
     ) {
         stats.damage += 2;
@@ -178,7 +212,7 @@ function resolveAttackSubElements(player: Character): SubElement[] {
         visited.add(id);
 
         const sub = SUB_ELEMENTS.find(se => se.id === id);
-        if (!sub) return;
+        if (!sub || !player.elements.includes(sub.element)) return;
 
         result.push(sub);
 

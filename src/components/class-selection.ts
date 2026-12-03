@@ -15,6 +15,16 @@ const STAT_NAMES: Array<{ key: keyof Omit<ClassInput, "name">; label: string }> 
     { key: "agility", label: "Agility" },
 ];
 
+export function getClassValidationError(value: ClassInput): string {
+    const stats = STAT_NAMES.map(({ key }) => value[key]);
+    if (stats.some(stat => !Number.isInteger(stat) || stat < 1 || stat > 5)) {
+        return "Each stat must be a whole number between 1 and 5.";
+    }
+    if (stats.reduce((total, stat) => total + stat, 0) > 18) return "Total exceeds 18.";
+    if (stats.includes(5) && !stats.includes(1)) return "A stat of 5 requires at least one stat of 1.";
+    return "";
+}
+
 export function createClassSelection({ value, onChange }: ClassSelectionProps): HTMLElement {
     const state: ClassInput = { ...value };
 
@@ -26,7 +36,8 @@ export function createClassSelection({ value, onChange }: ClassSelectionProps): 
         const statSum = state.health + state.strength + state.toughness + state.magic + state.composition + state.agility;
         totalSpan.className = statSum > 18 ? "text-red-500 font-bold" : "text-green-600 font-semibold";
         totalSpan.textContent = `Total: ${statSum} / 18`;
-        if (statSum > 18) {
+        warning.textContent = getClassValidationError(state);
+        if (warning.textContent) {
             if (!warning.isConnected) summary.append(warning);
         } else if (warning.isConnected) {
             warning.remove();

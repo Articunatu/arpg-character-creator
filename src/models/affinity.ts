@@ -42,3 +42,28 @@ export const AFFINITY_ABILITIES: AffinityCategory[] = [
     { name: "Combine with affinities", parent: "Summon", level: 2 },
     { name: "Multicontracts", parent: "Summon", level: 3 },
 ];
+
+export const AFFINITY_LEVELS: Record<Affinity, readonly AffinityLevel[]> = {
+    Creation: [1, 2, 3, 4],
+    Control: [1, 2, 3, 4],
+    Infusion: [1, 2, 3, 4],
+    Summon: [0, 1, 2, 3],
+};
+
+export function meetsAffinityLevel(
+    affinities: readonly Affinity[],
+    levels: Partial<Record<Affinity, AffinityLevel>> | undefined,
+    affinity: Affinity,
+    minimum: AffinityLevel,
+): boolean {
+    return affinities.includes(affinity) &&
+        (levels?.[affinity] ?? AFFINITY_LEVELS[affinity][0]) >= minimum;
+}
+
+export function summonContractLimit(
+    affinities: readonly Affinity[],
+    levels: Partial<Record<Affinity, AffinityLevel>> | undefined,
+): number {
+    if (meetsAffinityLevel(affinities, levels, "Summon", 3)) return 3;
+    return affinities.includes("Summon") ? 1 : 0;
+}

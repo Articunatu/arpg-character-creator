@@ -1,4 +1,4 @@
-import type { Affinity } from "./affinity";
+import type { Affinity, AffinityLevel } from "./affinity";
 import type { Attack } from "./attack";
 import type { Element } from "./elements";
 import type { Equipment } from "./equipment";
@@ -19,6 +19,7 @@ export interface Character {
     agility: number;
     elements: Element[];
     affinities: Affinity[];
+    affinityLevels?: Partial<Record<Affinity, AffinityLevel>>;
     fightStyles: FightStyle[];
     learnableAttacks: Attack[];
     possibleSpecialities: Speciality[];
