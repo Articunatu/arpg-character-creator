@@ -177,6 +177,19 @@ export function createCharacterCreator(): HTMLElement {
                 speed: attack.stats.speed,
                 cost: attack.cost,
                 damageType: attack.damageType,
+                range: attack.stats.range,
+                startup: attack.startup,
+                cooldown: attack.recharge,
+                activeTime: attack.stats.lasting,
+                hitbox: attack.stats.hitbox,
+                knockback: attack.stats.knockback,
+                isMovement: attack.stats.isMovement,
+                isContact: attack.stats.isContact,
+                hasTarget: attack.stats.hasTarget,
+                isAimable: attack.stats.isAimable,
+                statUsage: attack.stats.statUsage,
+                weapon: attack.stats.weapon,
+                status: attack.status,
             }] : [];
         });
 
