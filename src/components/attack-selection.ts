@@ -1,70 +1,67 @@
-import type { Character } from "../models/character";
 import type { Ability } from "../extensions/generate-abilities";
-import { generateAbilities } from "../extensions/generate-abilities";
 import { h } from "../vanilla/dom";
 
-export type AttackSelectionProps = ({ character: Character; abilities?: never } |
-    { abilities: Ability[]; character?: never }) & {
-    selectedAttacks?: Ability[];
-    onChange?: (attacks: Ability[]) => void;
-};
+export const ATTACK_INPUTS = ["RT", "LT", "RB", "LB", "RT+LT", "RT+LB", "LT+RB", "RB+LB"] as const;
 
-export function createAttackSelection({ character, abilities: generatedAbilities, selectedAttacks = [], onChange }: AttackSelectionProps): HTMLElement {
-    const abilities = generatedAbilities ?? generateAbilities(character);
-    let selected: Ability[] = [...selectedAttacks];
+export type AttackInput = typeof ATTACK_INPUTS[number];
+export type AttackBindings = Partial<Record<AttackInput, Ability>>;
 
-    const handleToggle = (ability: Ability) => {
-        const isSelected = selected.some(a => a.name === ability.name);
-        if (!isSelected && selected.length >= 8) return;
-        selected = isSelected
-            ? selected.filter(a => a.name !== ability.name)
-            : [...selected, ability];
-        onChange?.(selected);
-        render();
-    };
+interface AttackSelectionProps {
+    abilities: Ability[];
+    bindings: AttackBindings;
+    onChange: (bindings: AttackBindings) => void;
+}
 
-    const container = h("div", { class: "p-4" });
+export function createAttackSelection({ abilities, bindings, onChange }: AttackSelectionProps): HTMLElement {
+    const selected = { ...bindings };
+    const byName = new Map(abilities.map(ability => [ability.name, ability]));
 
-    const render = () => {
-        const options = abilities.map(ability => {
-            const isSelected = selected.some(a => a.name === ability.name);
-            return h("label", {
-                class: `flex items-center gap-1 cursor-pointer px-2 py-1 rounded border border-base-300 bg-base-100 hover:bg-base-200 transition${isSelected ? " ring-2 ring-primary" : ""}`,
+    const slots = ATTACK_INPUTS.map((input, index) => {
+        const select = h("select", {
+            class: "select select-bordered w-full",
+            disabled: abilities.length === 0,
+            onChange: () => {
+                const attack = byName.get(select.value);
+                if (attack) selected[input] = attack;
+                else delete selected[input];
+                updateOptions();
+                onChange({ ...selected });
             },
-                h("input", {
-                    type: "checkbox",
-                    name: "attackSelection",
-                    value: ability.name,
-                    class: "checkbox checkbox-sm mr-1",
-                    checked: isSelected,
-                    disabled: !isSelected && selected.length >= 8,
-                    onChange: () => handleToggle(ability),
-                }),
-                h("span", { class: "text-sm font-semibold", text: ability.name }),
-                h("span", { class: "text-xs text-gray-400 ml-2", text: ability.damageType }),
-                h("span", { class: "text-xs ml-2", text: `DMG: ${ability.stats.damage}` }),
-                h("span", { class: "text-xs ml-2", text: `SPD: ${ability.stats.speed}` }),
-                ability.status.length > 0
-                    ? h("span", { class: "badge badge-outline badge-xs ml-2", text: ability.status.join(", ") })
-                    : null,
-            );
-        });
+        },
+        h("option", { value: "", text: "Unassigned" }),
+        ...abilities.map(ability => h("option", {
+            value: ability.name,
+            text: `${ability.name} · ${ability.damageType} · DMG ${ability.stats.damage} · SPD ${ability.stats.speed}`,
+        })));
 
-        const children: (Node | null)[] = [
-            h("h3", { class: "text-lg font-bold mb-2", text: "Select up to 8 attacks" }),
-            h("div", { class: "flex flex-wrap gap-2" }, ...options),
-            h("div", { class: "mt-4" },
-                h("strong", { text: "Selected:" }),
-                document.createTextNode(" " + (selected.length > 0 ? selected.map(a => a.name).join(", ") : "None")),
+        select.value = selected[input]?.name ?? "";
+
+        return {
+            input,
+            select,
+            label: h("label", { class: "flex flex-col gap-1" },
+                h("span", { class: "font-medium", text: `Attack ${index + 1} (${input})` }),
+                select,
             ),
-            abilities.length === 0
-                ? h("div", { class: "mt-2 text-sm text-gray-500", text: "No attacks available for this character." })
-                : null,
-        ];
+        };
+    });
 
-        container.replaceChildren(...children.filter((c): c is Node => c != null));
-    };
+    function updateOptions() {
+        const assigned = new Set(Object.values(selected).map(attack => attack.name));
+        for (const { input, select } of slots) {
+            for (const option of Array.from(select.options)) {
+                option.disabled = assigned.has(option.value) && option.value !== selected[input]?.name;
+            }
+        }
+    }
 
-    render();
-    return container;
+    updateOptions();
+
+    return h("div", { class: "p-4" },
+        h("h3", { class: "text-lg font-bold mb-2", text: "Controller attack slots" }),
+        h("div", { class: "grid grid-cols-1 gap-3 sm:grid-cols-2" }, ...slots.map(slot => slot.label)),
+        abilities.length === 0
+            ? h("p", { class: "mt-2 text-sm text-gray-500", text: "No attacks available for this character." })
+            : null,
+    );
 }

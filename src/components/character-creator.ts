@@ -5,7 +5,7 @@ import { createFightStyleSelection } from "./fight-style-selection";
 import { createSummonSelection } from "./summon-selection";
 import { createClassSelection, getClassValidationError } from "./class-selection";
 import { createTransformationSelection, getAvailableTransformations } from "./transformation-selection";
-import { createAttackSelection } from "./attack-selection";
+import { ATTACK_INPUTS, createAttackSelection, type AttackBindings } from "./attack-selection";
 import { SUB_ELEMENTS } from "../models/sub-element-attacks";
 import type { Element } from "../models/elements";
 import { summonContractLimit, type Affinity, type AffinityLevel } from "../models/affinity";
@@ -27,7 +27,7 @@ export function createCharacterCreator(): HTMLElement {
     let selectedSummons: Summon[] = [];
     let selectedSingle = "";
     let selectedTransformation: Transformation | null = null;
-    let selectedAttacks: Ability[] = [];
+    let attackBindings: AttackBindings = {};
     let confirmed = false;
     let classStats: ClassInput = {
         name: "",
@@ -144,10 +144,13 @@ export function createCharacterCreator(): HTMLElement {
 
     const refreshSelectedAttacks = (abilities: Ability[]) => {
         const byName = new Map(abilities.map(ability => [ability.name, ability]));
-        selectedAttacks = selectedAttacks.flatMap(attack => {
-            const current = byName.get(attack.name);
-            return current ? [current] : [];
-        });
+        for (const input of ATTACK_INPUTS) {
+            const bound = attackBindings[input];
+            if (!bound) continue;
+            const current = byName.get(bound.name);
+            if (current) attackBindings[input] = current;
+            else delete attackBindings[input];
+        }
     };
 
     const renderAttack = () => {
@@ -155,9 +158,9 @@ export function createCharacterCreator(): HTMLElement {
         refreshSelectedAttacks(abilities);
         mount(attackContainer, createAttackSelection({
             abilities,
-            selectedAttacks,
-            onChange: (attacks) => {
-                selectedAttacks = attacks;
+            bindings: attackBindings,
+            onChange: (bindings) => {
+                attackBindings = bindings;
                 renderJson();
             },
         }));
@@ -165,13 +168,17 @@ export function createCharacterCreator(): HTMLElement {
 
     const renderJson = () => {
         const character = buildCharacter();
-        const attacks = selectedAttacks.map(a => ({
-            name: a.name,
-            damage: a.stats.damage,
-            speed: a.stats.speed,
-            cost: a.cost,
-            damageType: a.damageType,
-        }));
+        const attacks = ATTACK_INPUTS.flatMap(input => {
+            const attack = attackBindings[input];
+            return attack ? [{
+                input,
+                name: attack.name,
+                damage: attack.stats.damage,
+                speed: attack.stats.speed,
+                cost: attack.cost,
+                damageType: attack.damageType,
+            }] : [];
+        });
 
         jsonPre.className = `${!confirmed ? "mockup-code " : ""}bg-base-100 p-2 rounded-md overflow-x-auto border border-base-300 mt-2`;
         jsonPre.textContent = JSON.stringify(
@@ -263,7 +270,10 @@ export function createCharacterCreator(): HTMLElement {
                 return;
             }
             refreshSelectedAttacks(generateAbilities(buildCharacter()));
-            alert(`Selected:\nElements: ${selectedElements.join(", ")}\nAffinities: ${selectedAffinities.join(", ")}\nFight Styles: ${selectedFightStyles.join(", ")}\nAttacks: ${selectedAttacks.map(a => a.name).join(", ")}`);
+            alert(`Selected:\nElements: ${selectedElements.join(", ")}\nAffinities: ${selectedAffinities.join(", ")}\nFight Styles: ${selectedFightStyles.join(", ")}\nAttacks: ${ATTACK_INPUTS.flatMap(input => {
+                const attack = attackBindings[input];
+                return attack ? [`${input}: ${attack.name}`] : [];
+            }).join(", ")}`);
             confirmed = true;
             renderJson();
         },
