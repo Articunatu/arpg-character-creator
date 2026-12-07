@@ -197,11 +197,6 @@ function powerScore(a: Ability) {
     );
 }
 
-// Helper to find an attack sub-element by id
-export function findSubElementById(id: string): SubElement | undefined {
-    return SUB_ELEMENTS.find(se => se.id === id);
-}
-
 // Expands player-selected sub-elements into attack sub-elements (no duplicates)
 function resolveAttackSubElements(player: Character): SubElement[] {
     const result: SubElement[] = [];
