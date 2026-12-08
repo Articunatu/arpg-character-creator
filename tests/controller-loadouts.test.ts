@@ -99,3 +99,19 @@ test("Hashirama loses Wood shapes below Creation 2 and keeps steering", () => {
     assert.ok(!eligible.has(hashiramaMoves.LB));
     assert.ok(eligible.has(hashiramaMoves.LT));
 });
+
+
+test("Animal transformation grants the specialized bird's physical moves without an element", () => {
+    const character: Character = {
+        ...baseline,
+        summons: ["Eagle", "Wolf"],
+        specialization: "Eagle",
+        transformation: "Animal",
+    };
+    const attacks = generateAbilities(character);
+    assert.deepEqual(new Set(attacks.map(attack => attack.name)), new Set(["Wing", "Beak", "Claw"]));
+    assert.ok(attacks.every(attack => attack.damageType === "force"));
+    assert.deepEqual([...eligibleNames({ ...character, specialization: "Wolf" })], ["Fang"]);
+    assert.equal(eligibleNames({ ...character, transformation: "Aura" }).size, 0);
+    assert.equal(eligibleNames({ ...character, summons: ["Wolf"] }).size, 0);
+});

@@ -1,6 +1,7 @@
 import type { Character } from "../models/character";
 import { meetsAffinityLevel, summonContractLimit, type Affinity, type AffinityLevel } from "../models/affinity";
 import type { Attack } from "../models/attack";
+import { ANIMAL_MOVES_BY_SUMMON, getSpecializedAnimal } from "../models/summon";
 import type { SubElement } from "../models/sub-element";
 import { SUB_ELEMENTS } from "../models/sub-element-attacks";
 import { CREATION_SHAPES, CONTROL_ATTACKS, INFUSION_MOVES } from "../models/shapes";
@@ -44,7 +45,25 @@ export function generateAbilities(player: Character): Ability[] {
         }
     }
 
-    return limitAbilities(abilities, player);
+    return [...generateAnimalAbilities(player), ...limitAbilities(abilities, player)];
+}
+
+function generateAnimalAbilities(player: Character): Ability[] {
+    if (player.transformation !== "Animal") return [];
+
+    const summon = getSpecializedAnimal(player.summons, player.specialization);
+    const moves = summon && ANIMAL_MOVES_BY_SUMMON[summon];
+    if (!moves) return [];
+
+    return INFUSION_MOVES.filter(move => moves.includes(move.name)).map(stats => ({
+        name: stats.name,
+        stats,
+        recharge: stats.recharge,
+        startup: stats.startup,
+        cost: stats.cost,
+        damageType: "force",
+        status: [],
+    }));
 }
 
 function getBaseAttacksForAffinity(affinity: Affinity, player: Character, sub: SubElement): Attack[] {

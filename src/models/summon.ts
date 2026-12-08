@@ -65,3 +65,38 @@ export const Summon = {
 } as const;
 
 export type Summon = typeof Summon[keyof typeof Summon];
+
+export function getSpecializedAnimal(summons: readonly Summon[], specialization: string): Summon | undefined {
+    return summons.find(summon => summon === specialization &&
+        summon !== Summon.Titan && summon !== Summon.Mecha);
+}
+
+export const ANIMAL_MOVES_BY_SUMMON: Partial<Record<Summon, readonly string[]>> = {
+    Crow: ["Wing", "Beak"],
+    Eagle: ["Wing", "Beak", "Claw"],
+    Penguin: ["Wing", "Beak"],
+    Phoenix: ["Wing", "Beak", "Claw"],
+    Toucan: ["Wing", "Beak"],
+    Pteradactyl: ["Wing", "Beak", "Claw"],
+    Bat: ["Wing", "Fang"],
+    Dragon: ["Wing", "Claw", "Fang", "Tail"],
+    Pegasus: ["Wing", "Stomp"],
+    Bee: ["Wing", "Sting"],
+    Bear: ["Claw", "Fang"],
+    Cat: ["Claw", "Fang"],
+    Lion: ["Claw", "Fang", "Tail"],
+    Tiger: ["Claw", "Fang", "Tail"],
+    Dog: ["Fang"],
+    Fox: ["Fang"],
+    Wolf: ["Fang"],
+    Bull: ["Horn", "Stomp"],
+    Rhino: ["Horn", "Stomp"],
+    Horse: ["Stomp"],
+    Elephant: ["Stomp"],
+    Crocodile: ["Fang", "Tail"],
+    Cobra: ["Fang"],
+    Snake: ["Fang"],
+    Frog: ["Tongue"],
+    Scorpion: ["Claw", "Sting"],
+    Shark: ["Fang", "Tail"],
+};

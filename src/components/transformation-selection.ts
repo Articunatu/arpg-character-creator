@@ -1,6 +1,6 @@
 import type { Transformation } from "../models/transformation";
 import type { Character } from "../models/character";
-import { Summon } from "../models/summon";
+import { getSpecializedAnimal } from "../models/summon";
 import { FIGHT_STYLES, type FightStyle } from "../models/fight-style";
 import { SUB_ELEMENTS } from "../models/sub-element-attacks";
 import { h } from "../vanilla/dom";
@@ -16,8 +16,7 @@ export function getAvailableTransformations(character: Character): Transformatio
         "Aura", "Cloak", "Item", "Weapon", "Animal", "Golem", "Area", "Suit", "Armor", "Giant",
     ];
 
-    const summonValues = Object.values(Summon).slice(0, -2);
-    if (!summonValues.includes(character.specialization as Summon)) {
+    if (!getSpecializedAnimal(character.summons, character.specialization)) {
         transformations = transformations.filter(t => t !== "Animal");
     }
 
