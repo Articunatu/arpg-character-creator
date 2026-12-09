@@ -1,3 +1,4 @@
+import type { CharacterSheetData } from "./character-sheet";
 import { createElementSelection } from "./element-selection";
 import { createSubElementSelection } from "./sub-element-selection";
 import { createAffinitySelection } from "./affinity-selection";
@@ -17,7 +18,7 @@ import type { Character } from "../models/character";
 import { generateAbilities, type Ability } from "../extensions/generate-abilities";
 import { h, mount } from "../vanilla/dom";
 
-export function createCharacterCreator(): HTMLElement {
+export function createCharacterCreator(onViewSheet: (data: CharacterSheetData) => void): HTMLElement {
     // --- State ---
     let selectedElements: Element[] = [];
     let selectedSubElements: string[] = [];
@@ -166,7 +167,7 @@ export function createCharacterCreator(): HTMLElement {
         }));
     };
 
-    const renderJson = () => {
+    const buildSheetData = () => {
         const character = buildCharacter();
         const attacks = ATTACK_INPUTS.flatMap(input => {
             const attack = attackBindings[input];
@@ -193,9 +194,14 @@ export function createCharacterCreator(): HTMLElement {
             }] : [];
         });
 
+        return { ...character, attacks };
+    };
+
+    const renderJson = () => {
+        viewSheetButton.hidden = !confirmed;
         jsonPre.className = `${!confirmed ? "mockup-code " : ""}bg-base-100 p-2 rounded-md overflow-x-auto border border-base-300 mt-2`;
         jsonPre.textContent = JSON.stringify(
-            confirmed ? { ...character, attacks } : character,
+            confirmed ? buildSheetData() : buildCharacter(),
             null,
             2,
         );
@@ -266,7 +272,7 @@ export function createCharacterCreator(): HTMLElement {
         createClassSelection({
             value: classStats,
             onChange: (value) => {
-                classStats = value;
+                classStats = { ...value, name: classStats.name };
                 if (getClassValidationError(classStats)) confirmed = false;
                 renderJson();
             },
@@ -292,6 +298,13 @@ export function createCharacterCreator(): HTMLElement {
         },
     }, "Confirm");
 
+    const viewSheetButton = h("button", {
+        type: "button",
+        class: "view-character-sheet",
+        hidden: true,
+        onClick: () => onViewSheet(buildSheetData()),
+    }, "View character sheet");
+
     // --- Initial render of dynamic sections ---
     renderSubElement();
     renderSummons();
@@ -303,6 +316,17 @@ export function createCharacterCreator(): HTMLElement {
     return h("div", { class: "card w-full max-w-3xl mx-auto bg-base-200 shadow-lg" },
         h("div", { class: "card-body flex flex-col items-center gap-6" },
             h("h2", { class: "card-title text-2xl font-bold mb-2", text: "Character Creator" }),
+            h("label", { class: "w-full flex flex-col gap-1" },
+                h("span", { text: "Character name" }),
+                h("input", {
+                    type: "text",
+                    class: "input input-bordered w-full",
+                    onInput: (event: Event) => {
+                        classStats = { ...classStats, name: (event.target as HTMLInputElement).value.trim() };
+                        renderJson();
+                    },
+                }),
+            ),
             elementSection,
             subElementContainer,
             affinitySection,
@@ -312,7 +336,7 @@ export function createCharacterCreator(): HTMLElement {
             singleContainer,
             transformationContainer,
             attackContainer,
-            h("div", { class: "w-full flex justify-center" }, confirmButton),
+            h("div", { class: "w-full flex flex-wrap justify-center gap-3" }, confirmButton, viewSheetButton),
             h("div", { class: "mt-4 text-sm text-base-content w-full" },
                 h("strong", { text: "Character object:" }),
                 jsonPre,
