@@ -9,7 +9,7 @@ import { createTransformationSelection, getAvailableTransformations } from "./tr
 import { ATTACK_INPUTS, createAttackSelection, type AttackBindings } from "./attack-selection";
 import { SUB_ELEMENTS } from "../models/sub-element-attacks";
 import type { Element } from "../models/elements";
-import { summonContractLimit, type Affinity, type AffinityLevel } from "../models/affinity";
+import { deriveAffinityLevels, summonContractLimit, type Affinity } from "../models/affinity";
 import type { FightStyle } from "../models/fight-style";
 import type { Summon } from "../models/summon";
 import type { Transformation } from "../models/transformation";
@@ -23,7 +23,6 @@ export function createCharacterCreator(onViewSheet: (data: CharacterSheetData) =
     let selectedElements: Element[] = [];
     let selectedSubElements: string[] = [];
     let selectedAffinities: Affinity[] = [];
-    let affinityLevels: Partial<Record<Affinity, AffinityLevel>> = {};
     let selectedFightStyles: FightStyle[] = [];
     let selectedSummons: Summon[] = [];
     let selectedSingle = "";
@@ -51,7 +50,7 @@ export function createCharacterCreator(onViewSheet: (data: CharacterSheetData) =
         agility: classStats.agility,
         elements: selectedElements,
         affinities: selectedAffinities,
-        affinityLevels,
+        affinityLevels: deriveAffinityLevels(selectedAffinities),
         fightStyles: selectedFightStyles,
         learnableAttacks: [],
         possibleSpecialities: [],
@@ -229,9 +228,8 @@ export function createCharacterCreator(onViewSheet: (data: CharacterSheetData) =
         createAffinitySelection({
             selectedAffinities,
             summonAffinityId,
-            onChange: (affinities, levels) => {
+            onChange: (affinities) => {
                 selectedAffinities = affinities;
-                affinityLevels = levels;
                 renderSummons();
                 renderSingle();
                 renderTransformation();
@@ -255,7 +253,7 @@ export function createCharacterCreator(onViewSheet: (data: CharacterSheetData) =
     );
 
     const renderSummons = () => {
-        const limit = summonContractLimit(selectedAffinities, affinityLevels);
+        const limit = summonContractLimit(selectedAffinities, deriveAffinityLevels(selectedAffinities));
         selectedSummons = selectedSummons.slice(0, limit);
         mount(summonSection, createSummonSelection({
             selectedSummons,

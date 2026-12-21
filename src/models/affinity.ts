@@ -50,6 +50,16 @@ export const AFFINITY_LEVELS: Record<Affinity, readonly AffinityLevel[]> = {
     Summon: [0, 1, 2, 3],
 };
 
+export function deriveAffinityLevels(affinities: readonly Affinity[]): Partial<Record<Affinity, AffinityLevel>> {
+    const selected = new Set(affinities);
+    const level = selected.size === 1 ? 4 : selected.size === 2 ? 3 : 2;
+    const levels: Partial<Record<Affinity, AffinityLevel>> = {};
+    for (const affinity of selected) {
+        levels[affinity] = affinity === "Summon" && level === 4 ? 3 : level;
+    }
+    return levels;
+}
+
 export function meetsAffinityLevel(
     affinities: readonly Affinity[],
     levels: Partial<Record<Affinity, AffinityLevel>> | undefined,

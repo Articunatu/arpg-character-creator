@@ -59,7 +59,7 @@ export function createSummonSelection({ selectedSummons = [], limit = 3, summonA
 
         container.replaceChildren(
             h("h3", { class: "text-lg font-bold mb-2", text: `Summon contracts (${summons.length}/${limit})` }),
-            ...(limit === 1 ? [h("p", { class: "mb-2", text: "Summon level 3 unlocks up to three contracts." })] : []),
+            ...(limit === 1 ? [h("p", { class: "mb-2", text: "Select fewer affinities to raise Summon to level 3 and unlock three contracts." })] : []),
             h("div", { class: "flex flex-wrap gap-2" }, ...options),
         );
     };

@@ -1,15 +1,14 @@
-import { type Affinity, type AffinityLevel, AFFINITIES, AFFINITY_LEVELS } from "../models/affinity";
+import { type Affinity, AFFINITIES, deriveAffinityLevels } from "../models/affinity";
 import { h } from "../vanilla/dom";
 
 export interface AffinitySelectionProps {
     selectedAffinities?: Affinity[];
     summonAffinityId?: string;
-    onChange?: (affinities: Affinity[], levels: Partial<Record<Affinity, AffinityLevel>>) => void;
+    onChange?: (affinities: Affinity[]) => void;
 }
 
 export function createAffinitySelection({ selectedAffinities = [], summonAffinityId, onChange }: AffinitySelectionProps): HTMLElement {
     const affinities = [...selectedAffinities];
-    const levels: Partial<Record<Affinity, AffinityLevel>> = {};
 
     const handleToggle = (affinity: Affinity) => {
         const idx = affinities.indexOf(affinity);
@@ -19,15 +18,14 @@ export function createAffinitySelection({ selectedAffinities = [], summonAffinit
             if (affinities.length >= 3) return;
             affinities.push(affinity);
         }
-        notify();
+        onChange?.([...affinities]);
         render();
     };
-
-    const notify = () => onChange?.([...affinities], { ...levels });
 
     const container = h("div", { class: "p-4" });
 
     const render = () => {
+        const levels = deriveAffinityLevels(affinities);
         const options = AFFINITIES.map(affinity =>
             h("div", { class: "flex items-center gap-2" },
             h("label", { class: "flex items-center gap-1 cursor-pointer px-2 py-1 rounded border border-base-300 bg-base-100 hover:bg-base-200 transition" },
@@ -41,27 +39,15 @@ export function createAffinitySelection({ selectedAffinities = [], summonAffinit
                 }),
                 h("span", { class: "text-sm", text: affinity }),
             ),
-            affinities.includes(affinity)
-                ? h("select", {
-                    "aria-label": `${affinity} level`,
-                    class: "select select-bordered select-sm",
-                    onChange: (event: Event) => {
-                        levels[affinity] = Number((event.target as HTMLSelectElement).value) as AffinityLevel;
-                        notify();
-                    },
-                }, ...AFFINITY_LEVELS[affinity].map(level =>
-                    h("option", {
-                        value: level,
-                        selected: level === (levels[affinity] ?? AFFINITY_LEVELS[affinity][0]),
-                        text: `Level ${level}`,
-                    }),
-                ))
+            levels[affinity] !== undefined
+                ? h("span", { class: "text-sm", text: `Level ${levels[affinity]}` })
                 : null,
             )
         );
 
         container.replaceChildren(
-            h("h3", { class: "text-lg font-bold mb-2", text: "Select between 1 and 3 affinities, or none at all" }),
+            h("h3", { class: "text-lg font-bold mb-2", text: "Select up to three affinities" }),
+            h("p", { class: "mb-2", text: "Levels are assigned automatically. One affinity gives level 4, two give level 3, and three give level 2. Summon caps at level 3." }),
             h("div", { class: "flex flex-wrap gap-2" }, ...options),
             h("div", { class: "mt-4" },
                 h("strong", { text: "Selected:" }),
