@@ -64,6 +64,7 @@ export function createCharacterCreator(onViewSheet: (data: CharacterSheetData) =
 
     // --- Dynamic containers ---
     const subElementContainer = h("section", { class: "w-full" });
+    const summonAffinityId = "summon-affinity";
     const summonSection = h("section", { class: "w-full" });
     const singleContainer = h("section", { class: "w-full" });
     const transformationContainer = h("section", { class: "w-full" });
@@ -227,6 +228,7 @@ export function createCharacterCreator(onViewSheet: (data: CharacterSheetData) =
     const affinitySection = h("section", { class: "w-full" },
         createAffinitySelection({
             selectedAffinities,
+            summonAffinityId,
             onChange: (affinities, levels) => {
                 selectedAffinities = affinities;
                 affinityLevels = levels;
@@ -258,6 +260,8 @@ export function createCharacterCreator(onViewSheet: (data: CharacterSheetData) =
         mount(summonSection, createSummonSelection({
             selectedSummons,
             limit,
+            summonAffinityId,
+            affinitySlotsFull: selectedAffinities.length >= 3,
             onChange: (summons) => {
                 selectedSummons = summons;
                 renderSingle();

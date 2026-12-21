@@ -3,10 +3,11 @@ import { h } from "../vanilla/dom";
 
 export interface AffinitySelectionProps {
     selectedAffinities?: Affinity[];
+    summonAffinityId?: string;
     onChange?: (affinities: Affinity[], levels: Partial<Record<Affinity, AffinityLevel>>) => void;
 }
 
-export function createAffinitySelection({ selectedAffinities = [], onChange }: AffinitySelectionProps): HTMLElement {
+export function createAffinitySelection({ selectedAffinities = [], summonAffinityId, onChange }: AffinitySelectionProps): HTMLElement {
     const affinities = [...selectedAffinities];
     const levels: Partial<Record<Affinity, AffinityLevel>> = {};
 
@@ -32,6 +33,7 @@ export function createAffinitySelection({ selectedAffinities = [], onChange }: A
             h("label", { class: "flex items-center gap-1 cursor-pointer px-2 py-1 rounded border border-base-300 bg-base-100 hover:bg-base-200 transition" },
                 h("input", {
                     type: "checkbox",
+                    id: affinity === "Summon" ? summonAffinityId : undefined,
                     class: "checkbox checkbox-sm mr-1",
                     checked: affinities.includes(affinity),
                     disabled: !affinities.includes(affinity) && affinities.length >= 3,

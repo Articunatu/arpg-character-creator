@@ -5,10 +5,28 @@ import { h } from "../vanilla/dom";
 export interface SummonSelectionProps {
     selectedSummons?: Summon[];
     limit?: number;
+    summonAffinityId?: string;
+    affinitySlotsFull?: boolean;
     onChange?: (summons: Summon[]) => void;
 }
 
-export function createSummonSelection({ selectedSummons = [], limit = 3, onChange }: SummonSelectionProps): HTMLElement {
+export function createSummonSelection({ selectedSummons = [], limit = 3, summonAffinityId, affinitySlotsFull, onChange }: SummonSelectionProps): HTMLElement {
+    if (limit === 0) {
+        return h("div", { class: "p-4" },
+            h("h3", { class: "text-lg font-bold mb-2", text: "Summon contracts" }),
+            h("p", { text: affinitySlotsFull
+                ? "You have three affinities. Remove one before selecting Summon."
+                : "Select the Summon affinity to unlock your first contract." }),
+            summonAffinityId && !affinitySlotsFull
+                ? h("button", {
+                    type: "button",
+                    class: "btn btn-sm mt-2",
+                    onClick: () => document.getElementById(summonAffinityId)?.focus(),
+                }, "Go to Summon affinity")
+                : null,
+        );
+    }
+
     const summons = [...selectedSummons];
 
     const handleToggle = (summon: Summon) => {
@@ -40,8 +58,8 @@ export function createSummonSelection({ selectedSummons = [], limit = 3, onChang
         );
 
         container.replaceChildren(
-            h("h3", { class: "text-lg font-bold mb-2", text: limit === 0 ? "Select the Summon affinity to choose a contract" :
-                `Select up to ${limit} summon ${limit === 1 ? "contract" : "contracts"}` }),
+            h("h3", { class: "text-lg font-bold mb-2", text: `Summon contracts (${summons.length}/${limit})` }),
+            ...(limit === 1 ? [h("p", { class: "mb-2", text: "Summon level 3 unlocks up to three contracts." })] : []),
             h("div", { class: "flex flex-wrap gap-2" }, ...options),
         );
     };
